@@ -1,0 +1,369 @@
+/* คลังข้อสอบ O-NET ป.6 — หน้าฝึกทำข้อสอบ (ไม่เก็บข้อมูลออกนอกเครื่อง) */
+(() => {
+  "use strict";
+
+  const SUBJECTS = [
+    { id: "thai", name: "ภาษาไทย", color: "#FF9500", glyph: "ก" },
+    { id: "math", name: "คณิตศาสตร์", color: "#007AFF", glyph: "∑" },
+    { id: "science", name: "วิทยาศาสตร์", color: "#34C759", glyph: "⚗" },
+    { id: "technology", name: "เทคโนโลยี", color: "#5856D6", glyph: "</>" },
+    { id: "english", name: "ภาษาอังกฤษ", color: "#FF2D55", glyph: "A" },
+  ];
+  const TYPE_TH = { mc: "ปรนัย 4 ตัวเลือก", numeric: "ระบายตัวเลข", tf_multi: "ใช่/ไม่ใช่", order: "เรียงคำ", essay: "อัตนัย" };
+
+  const app = document.getElementById("app");
+  const navbar = document.getElementById("navbar");
+  const navBack = document.getElementById("navBack");
+  const navBackLabel = document.getElementById("navBackLabel");
+  const navTitle = document.getElementById("navTitle");
+  const navRight = document.getElementById("navRight");
+
+  let index = null;
+  const subjectCache = {};
+
+  // ---------- helpers ----------
+  const h = (tag, attrs = {}, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "html") el.innerHTML = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+    return el;
+  };
+  const chevron = () => h("span", { class: "chev", html: '<svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' });
+  const enc = encodeURIComponent;
+  const render = (...nodes) => app.replaceChildren(...nodes.flat().filter((n) => n != null && n !== false && n !== 0));
+  const go = (hash) => { location.hash = hash; };
+
+  function setNav({ title = "", back = null, backLabel = "กลับ", right = "", always = false }) {
+    navTitle.textContent = title;
+    navRight.textContent = right;
+    navbar.classList.toggle("always", always);
+    navBack.hidden = !back;
+    navBackLabel.textContent = backLabel;
+    navBack.onclick = back ? () => go(back) : null;
+    document.title = title ? `${title} · O-NET ป.6` : "คลังข้อสอบ O-NET ป.6";
+  }
+
+  function toast(msg) {
+    document.querySelectorAll(".toast").forEach((t) => t.remove());
+    const t = h("div", { class: "toast", role: "status" }, msg);
+    document.body.append(t);
+    setTimeout(() => t.remove(), 2200);
+  }
+
+  async function loadIndex() {
+    if (!index) index = await (await fetch("data/index.json")).json();
+    return index;
+  }
+  async function loadSubject(id) {
+    if (!subjectCache[id]) subjectCache[id] = await (await fetch(`data/${id}.json`)).json();
+    return subjectCache[id];
+  }
+  const subjMeta = (id) => SUBJECTS.find((s) => s.id === id);
+
+  // ---------- progress (เก็บในเครื่องเท่านั้น) ----------
+  const key = (subj, code) => `onet:${subj}:${code}`;
+  const loadRun = (subj, code) => { try { return JSON.parse(sessionStorage.getItem(key(subj, code))); } catch { return null; } };
+  const saveRun = (subj, code, run) => sessionStorage.setItem(key(subj, code), JSON.stringify(run));
+
+  function newRun(ind, { shuffle = false, only = null } = {}) {
+    let order = ind.questions.map((q) => q.id);
+    if (only) order = order.filter((id) => only.includes(id));
+    if (shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    return { order, answers: {}, shuffle };
+  }
+
+  // ---------- screens ----------
+  async function screenHome() {
+    setNav({});
+    const idx = await loadIndex();
+    const enabled = Object.fromEntries(idx.subjects.map((s) => [s.subject, s]));
+    render(
+      h("h1", { class: "large-title" }, "O-NET ป.6"),
+      h("p", { class: "subtitle" }, "คลังข้อสอบย้อนหลัง ปีการศึกษา 2564–2568 จัดตามตัวชี้วัด"),
+      h("div", { class: "section-header" }, "เลือกวิชา"),
+      h("div", { class: "group" }, SUBJECTS.map((s) => {
+        const on = enabled[s.id];
+        const n = on ? on.indicators.reduce((a, i) => a + i.count, 0) : 0;
+        return h("button", { class: "row", disabled: !on, onclick: () => go(`#/s/${s.id}`) },
+          h("span", { class: "icon", style: `background:${on ? s.color : "#C7C7CC"}` }, s.glyph),
+          h("span", { class: "row-body" },
+            h("div", { class: "row-title" }, s.name),
+            h("div", { class: "row-sub" }, on ? `${on.indicators.length} ตัวชี้วัด · ${n} ข้อ` : "เร็ว ๆ นี้")),
+          on ? chevron() : null);
+      })),
+      h("p", { class: "section-footer" }, "ทำข้อสอบได้ทันที ไม่ต้องเข้าสู่ระบบ คำตอบจะไม่ถูกส่งไปที่ใด"),
+      footer(),
+    );
+  }
+
+  async function screenSubject(subj) {
+    const meta = subjMeta(subj);
+    const idx = await loadIndex();
+    const s = idx.subjects.find((x) => x.subject === subj);
+    if (!s) return go("#/");
+    setNav({ title: meta.name, back: "#/", backLabel: "วิชา" });
+    render(
+      h("h1", { class: "large-title" }, meta.name),
+      h("p", { class: "subtitle" }, `${s.indicators.length} ตัวชี้วัดที่เปิดให้ฝึก`),
+      h("div", { class: "section-header" }, "ตัวชี้วัด"),
+      h("div", { class: "group" }, s.indicators.map((i) => {
+        const run = loadRun(subj, i.code);
+        const done = run ? Object.values(run.answers).filter((a) => a.checked).length : 0;
+        return h("button", { class: "row", onclick: () => go(`#/i/${subj}/${enc(i.code)}`) },
+          h("span", { class: "icon", style: `background:${meta.color}` }, meta.glyph),
+          h("span", { class: "row-body" },
+            h("div", { class: "row-title" }, i.code),
+            h("div", { class: "row-sub" }, i.text),
+            h("div", {}, h("span", { class: "pill" }, `${i.count} ข้อ`), i.years.map((y) => h("span", { class: "pill" }, y)))),
+          done ? h("span", { class: "badge" }, `${done}/${run.order.length}`) : null,
+          chevron());
+      })),
+      footer(),
+    );
+  }
+
+  async function screenIndicator(subj, code) {
+    const meta = subjMeta(subj);
+    const data = await loadSubject(subj);
+    const ind = data.indicators.find((i) => i.code === code);
+    if (!ind) return go(`#/s/${subj}`);
+    setNav({ title: code, back: `#/s/${subj}`, backLabel: meta.name });
+    const years = Object.entries(ind.count_by_year).filter(([, c]) => c);
+    let shuffle = false;
+    const run = loadRun(subj, code);
+    const checked = run ? Object.values(run.answers).filter((a) => a.checked).length : 0;
+
+    const seg = h("div", { class: "segmented", role: "group", "aria-label": "ลำดับข้อ" });
+    const segBtn = (label, val) => h("button", { "aria-pressed": String(shuffle === val), onclick: (e) => {
+      shuffle = val; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true");
+    } }, label);
+    seg.append(segBtn("เรียงตามปี", false), segBtn("สุ่มลำดับ", true));
+
+    const start = () => { saveRun(subj, code, newRun(ind, { shuffle })); go(`#/q/${subj}/${enc(code)}/0`); };
+    render(
+      h("div", { class: "hero" },
+        h("div", { class: "code" }, `ตัวชี้วัด ${code}`),
+        h("h2", {}, ind.text),
+        h("div", { class: "stats" },
+          h("div", { class: "stat" }, h("b", {}, ind.questions.length), h("span", {}, "ข้อ")),
+          h("div", { class: "stat" }, h("b", {}, years.length), h("span", {}, "ปีที่ออกสอบ")))),
+      h("div", { class: "section-header" }, "ลำดับข้อ"),
+      seg,
+      h("div", { class: "btn-row" },
+        h("button", { class: "btn", onclick: start }, checked ? "เริ่มใหม่" : "เริ่มทำข้อสอบ")),
+      checked && checked < run.order.length
+        ? h("div", { class: "btn-row" }, h("button", { class: "btn tinted", onclick: () => go(`#/q/${subj}/${enc(code)}/${firstUnchecked(run)}`) }, `ทำต่อ (${checked}/${run.order.length})`))
+        : null,
+      checked === (run && run.order.length)
+        ? h("div", { class: "btn-row" }, h("button", { class: "btn tinted", onclick: () => go(`#/r/${subj}/${enc(code)}`) }, "ดูผลครั้งล่าสุด"))
+        : null,
+      h("div", { class: "section-header" }, "ข้อสอบในชุดนี้"),
+      h("div", { class: "group" }, ind.questions.map((q) =>
+        h("div", { class: "row plain" },
+          h("span", { class: "row-body" },
+            h("div", { class: "row-title" }, `ปี ${q.year} · ข้อ ${q.no}`),
+            h("div", { class: "row-sub" }, TYPE_TH[q.type] || q.type))))),
+      h("p", { class: "section-footer" }, "ข้อสอบและเฉลยจาก สทศ. · การจับคู่ตัวชี้วัดและคำอธิบายจัดทำโดยครู เพื่อใช้ฝึกในโรงเรียน"),
+      footer(),
+    );
+  }
+  const firstUnchecked = (run) => Math.max(0, run.order.findIndex((id) => !(run.answers[id] && run.answers[id].checked)));
+
+  async function screenQuestion(subj, code, i) {
+    const data = await loadSubject(subj);
+    const ind = data.indicators.find((x) => x.code === code);
+    if (!ind) return go(`#/s/${subj}`);
+    let run = loadRun(subj, code);
+    if (!run) { run = newRun(ind); saveRun(subj, code, run); }
+    i = Math.min(Math.max(0, i), run.order.length - 1);
+    const q = ind.questions.find((x) => x.id === run.order[i]);
+    const n = run.order.length;
+    const st = run.answers[q.id] || (run.answers[q.id] = { value: null, checked: false, correct: false });
+    setNav({ title: `ข้อ ${i + 1}`, back: `#/i/${subj}/${enc(code)}`, backLabel: code, right: `${i + 1}/${n}`, always: true });
+
+    const isLast = i === n - 1;
+    const nextBtn = h("button", { class: "btn" });
+    const card = h("article", { class: "q-card" });
+    const answerArea = h("div");
+    const fbArea = h("div");
+
+    function renderAnswerArea() {
+      answerArea.replaceChildren();
+      if (q.type === "mc") {
+        const correct = Array.isArray(q.answer) ? q.answer : [q.answer];
+        answerArea.append(h("div", { class: "choices", role: "radiogroup", "aria-label": "ตัวเลือก" }, q.choices.map((c, k) => {
+          const no = k + 1;
+          let cls = "choice";
+          if (st.checked) { if (correct.includes(no)) cls += " correct"; else if (st.value === no) cls += " wrong"; }
+          else if (st.value === no) cls += " selected";
+          return h("button", { class: cls, role: "radio", "aria-checked": String(st.value === no), disabled: st.checked,
+            onclick: () => { st.value = no; saveRun(subj, code, run); renderAnswerArea(); updateButton(); } },
+          h("span", { class: "num" }, no), h("span", { html: c }));
+        })));
+      } else if (q.type === "numeric") {
+        const input = h("input", { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "พิมพ์คำตอบ",
+          "aria-label": "คำตอบเป็นตัวเลข", value: st.value ?? "", disabled: st.checked,
+          class: st.checked ? (st.correct ? "correct" : "wrong") : "",
+          oninput: (e) => { st.value = e.target.value; saveRun(subj, code, run); updateButton(); },
+          onkeydown: (e) => { if (e.key === "Enter" && !st.checked && String(st.value || "").trim()) check(); } });
+        answerArea.append(h("div", { class: "numeric" }, h("label", {}, "คำตอบ (ตัวเลข)"), input));
+        if (!st.checked) setTimeout(() => window.matchMedia("(pointer:fine)").matches && input.focus(), 50);
+      } else {
+        answerArea.append(h("p", { class: "row-sub" }, "ข้อนี้ไม่ตรวจอัตโนมัติ กด “ดูเฉลย” เพื่อดูแนวคำตอบ"));
+      }
+    }
+
+    function answerLabel() {
+      if (q.type === "mc") return Array.isArray(q.answer) ? (q.answer.length === 4 ? "ให้คะแนนทุกตัวเลือก" : `ข้อ ${q.answer.join(", ")}`) : `ข้อ ${q.answer}`;
+      if (q.type === "numeric") return String(q.answer);
+      return "";
+    }
+
+    function renderFeedback() {
+      fbArea.replaceChildren();
+      if (!st.checked) return;
+      const scored = q.type === "mc" || q.type === "numeric";
+      const ok = st.correct;
+      fbArea.append(h("div", { class: `feedback ${scored ? (ok ? "ok" : "no") : "ok"}` },
+        scored ? h("div", { class: "head" }, ok ? "✓ ถูกต้อง" : "✕ ยังไม่ถูก") : null,
+        scored && !ok ? h("div", { class: "answer" }, `คำตอบที่ถูก: ${answerLabel()}`) : null,
+        q.answer_note ? h("div", { class: "answer" }, q.answer_note) : null,
+        h("div", { class: "explain" }, h("h4", {}, q.type === "essay" ? "แนวคำตอบ" : "คำอธิบาย"), h("p", {}, q.explanation || "—"))));
+    }
+
+    function check() {
+      if (q.type === "mc") {
+        const correct = Array.isArray(q.answer) ? q.answer : [q.answer];
+        st.correct = correct.includes(st.value);
+      } else if (q.type === "numeric") {
+        const v = parseFloat(String(st.value || "").replace(/[,\s]/g, ""));
+        st.correct = !Number.isNaN(v) && Math.abs(v - Number(q.answer)) < 1e-9;
+      } else st.correct = false;
+      st.checked = true;
+      saveRun(subj, code, run);
+      renderAnswerArea(); renderFeedback(); updateButton(); renderDots();
+      fbArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function updateButton() {
+      const scored = q.type === "mc" || q.type === "numeric";
+      if (!st.checked) {
+        nextBtn.textContent = scored ? "ตรวจคำตอบ" : "ดูเฉลย";
+        nextBtn.className = "btn";
+        nextBtn.disabled = scored && !String(st.value ?? "").trim();
+        nextBtn.onclick = check;
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.className = isLast ? "btn green" : "btn";
+        nextBtn.textContent = isLast ? "ดูผลคะแนน" : "ข้อถัดไป";
+        nextBtn.onclick = () => {
+          if (!isLast) return go(`#/q/${subj}/${enc(code)}/${i + 1}`);
+          const left = run.order.filter((id) => !(run.answers[id] && run.answers[id].checked)).length;
+          if (left) { toast(`ยังเหลืออีก ${left} ข้อที่ยังไม่ได้ตรวจ`); return go(`#/q/${subj}/${enc(code)}/${firstUnchecked(run)}`); }
+          go(`#/r/${subj}/${enc(code)}`);
+        };
+      }
+    }
+
+    const dots = h("nav", { class: "dots", "aria-label": "เลือกข้อ" });
+    function renderDots() {
+      dots.replaceChildren(...run.order.map((id, k) => {
+        const a = run.answers[id];
+        let cls = "dot";
+        if (a && a.checked) cls += a.correct ? " ok" : " no";
+        if (k === i) cls += " cur";
+        return h("button", { class: cls, "aria-label": `ข้อ ${k + 1}`, "aria-current": k === i ? "true" : null, onclick: () => go(`#/q/${subj}/${enc(code)}/${k}`) }, k + 1);
+      }));
+    }
+
+    const text = (q.text || "").replace(/\[รูป\]/g, "");
+    card.append(...[
+      h("div", { class: "q-meta" },
+        h("span", { class: "tag year" }, `O-NET ${q.year} · ข้อ ${q.no}`),
+        h("span", { class: "tag ind" }, q.indicator_main),
+        (q.indicator_other || []).map((c) => h("span", { class: "tag type" }, c)),
+        h("span", { class: "tag type" }, TYPE_TH[q.type] || q.type)),
+      h("div", { class: "q-num" }, `ข้อ ${i + 1} จาก ${n}`),
+      q.passage ? h("div", { class: "explain", style: "margin:0 0 12px" }, h("h4", {}, "อ่านข้อความต่อไปนี้"), h("p", { html: q.passage.replace(/\[รูป\]/g, "") })) : null,
+      h("div", { class: "q-text", html: text }),
+      (q.figures || []).map((src) => h("img", { class: "q-fig", src, alt: "รูปประกอบโจทย์", loading: "lazy" })),
+      answerArea,
+      fbArea,
+      h("div", { class: "btn-row" },
+        i > 0 ? h("button", { class: "btn tinted", style: "flex:0 0 auto", onclick: () => go(`#/q/${subj}/${enc(code)}/${i - 1}`) }, "ก่อนหน้า") : null,
+        nextBtn),
+    ].flat().filter(Boolean));
+    renderAnswerArea(); renderFeedback(); updateButton(); renderDots();
+    render(
+      h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": n, "aria-valuenow": i + 1 }, h("i", { style: `width:${((i + 1) / n) * 100}%` })),
+      card, dots,
+    );
+  }
+
+  async function screenResult(subj, code) {
+    const data = await loadSubject(subj);
+    const ind = data.indicators.find((x) => x.code === code);
+    const run = loadRun(subj, code);
+    if (!ind || !run) return go(`#/i/${subj}/${enc(code)}`);
+    setNav({ title: "ผลคะแนน", back: `#/i/${subj}/${enc(code)}`, backLabel: code, always: true });
+    const n = run.order.length;
+    const right = run.order.filter((id) => run.answers[id] && run.answers[id].correct).length;
+    const pct = n ? right / n : 0;
+    const wrongIds = run.order.filter((id) => !(run.answers[id] && run.answers[id].correct));
+    const msg = pct === 1 ? "ยอดเยี่ยม! ถูกทุกข้อ" : pct >= .7 ? "เก่งมาก!" : pct >= .5 ? "ดีแล้ว ฝึกอีกนิด" : "ไม่เป็นไร ลองทบทวนคำอธิบายแล้วทำใหม่";
+    const color = pct >= .7 ? "#34C759" : pct >= .5 ? "#FF9500" : "#FF3B30";
+    const R = 70, C = 2 * Math.PI * R;
+    const ring = h("div", { class: "ring", html:
+      `<svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true"><circle cx="84" cy="84" r="${R}" fill="none" stroke="#E5E5EA" stroke-width="14"/><circle class="fg" cx="84" cy="84" r="${R}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>` },
+    h("div", { class: "val" }, h("b", {}, `${right}/${n}`), h("span", {}, `${Math.round(pct * 100)}%`)));
+    requestAnimationFrame(() => requestAnimationFrame(() => { ring.querySelector(".fg").style.strokeDashoffset = C * (1 - pct); }));
+
+    const restart = (only) => { saveRun(subj, code, newRun(ind, { shuffle: run.shuffle, only })); go(`#/q/${subj}/${enc(code)}/0`); };
+    render(
+      h("div", { class: "q-card result" }, ring, h("h2", {}, msg), h("p", {}, `ตัวชี้วัด ${code}`),
+        h("div", { class: "btn-row" },
+          wrongIds.length && wrongIds.length < n ? h("button", { class: "btn tinted", onclick: () => restart(wrongIds) }, `ทำข้อที่ผิด (${wrongIds.length})`) : null,
+          h("button", { class: "btn", onclick: () => restart(null) }, "ทำใหม่ทั้งหมด"))),
+      h("div", { class: "section-header" }, "ทบทวนรายข้อ"),
+      h("div", { class: "group" }, run.order.map((id, k) => {
+        const q = ind.questions.find((x) => x.id === id);
+        const ok = run.answers[id] && run.answers[id].correct;
+        return h("button", { class: "row", onclick: () => go(`#/q/${subj}/${enc(code)}/${k}`) },
+          h("span", { class: "icon", style: `background:${ok ? "#34C759" : "#FF3B30"}` }, ok ? "✓" : "✕"),
+          h("span", { class: "row-body" }, h("div", { class: "row-title" }, `ข้อ ${k + 1}`), h("div", { class: "row-sub" }, `O-NET ${q.year} ข้อ ${q.no}`)),
+          chevron());
+      })),
+      footer(),
+    );
+  }
+
+  const footer = () => h("p", { class: "footer-note" }, "ข้อสอบ O-NET ป.6 ปีการศึกษา 2564–2568 จากสถาบันทดสอบทางการศึกษาแห่งชาติ (สทศ.)", h("br"), "คำอธิบายเฉลยและตัวชี้วัดจัดทำเพื่อการฝึกในโรงเรียน");
+
+  // ---------- router ----------
+  async function route() {
+    const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+    try {
+      if (parts[0] === "s") await screenSubject(parts[1]);
+      else if (parts[0] === "i") await screenIndicator(parts[1], parts[2]);
+      else if (parts[0] === "q") await screenQuestion(parts[1], parts[2], parseInt(parts[3], 10) || 0);
+      else if (parts[0] === "r") await screenResult(parts[1], parts[2]);
+      else await screenHome();
+    } catch (err) {
+      console.error(err);
+      render(h("h1", { class: "large-title" }, "โหลดไม่สำเร็จ"), h("p", { class: "subtitle" }, "ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง"),
+        h("button", { class: "btn", onclick: route }, "ลองใหม่"));
+    }
+    window.scrollTo(0, 0);
+    onScroll();
+  }
+  const onScroll = () => navbar.classList.toggle("scrolled", window.scrollY > 24);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("hashchange", route);
+  route();
+})();
