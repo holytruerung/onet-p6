@@ -9,6 +9,16 @@
     { id: "technology", name: "เทคโนโลยี", color: "#5856D6", glyph: "</>" },
     { id: "english", name: "ภาษาอังกฤษ", color: "#FF2D55", glyph: "A" },
   ];
+  const SCHOOL = {
+    name: "โรงเรียนบ้านโนนสว่างท่ากระบือ",
+    nameEn: "BAN NONSWANG THAKRABUE SCHOOL",
+    org: "สพป.ขอนแก่น เขต 5 · สพฐ. กระทรวงศึกษาธิการ",
+    orgFull: "สำนักงานเขตพื้นที่การศึกษาประถมศึกษาขอนแก่น เขต 5 (สพฐ. กระทรวงศึกษาธิการ)",
+    address: "เลขที่ 88 หมู่ 1 ตำบลภูผาม่าน อำเภอภูผาม่าน จังหวัดขอนแก่น",
+    district: "ภูผาม่าน ขอนแก่น",
+    facebook: "https://www.facebook.com/n.tb.school",
+  };
+  const SCHOOL_ICON = '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M24 8 4 18l20 10 20-10L24 8z" fill="#fff"/><path d="M11 22v9c0 3.5 6 7 13 7s13-3.5 13-7v-9l-13 6.5L11 22z" fill="#fff" opacity=".85"/><path d="M42 19v11" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="42" cy="32" r="2.4" fill="#FFD60A"/></svg>';
   const TYPE_TH = { mc: "ปรนัย 4 ตัวเลือก", numeric: "ระบายตัวเลข", tf_multi: "ใช่/ไม่ใช่", order: "เรียงคำ", essay: "อัตนัย" };
 
   const app = document.getElementById("app");
@@ -46,7 +56,7 @@
     navBack.hidden = !back;
     navBackLabel.textContent = backLabel;
     navBack.onclick = back ? () => go(back) : null;
-    document.title = title ? `${title} · O-NET ป.6` : "คลังข้อสอบ O-NET ป.6";
+    document.title = title ? `${title} · O-NET ป.6` : "คลังข้อสอบ O-NET ป.6 · โรงเรียนบ้านโนนสว่างท่ากระบือ";
   }
 
   function toast(msg) {
@@ -83,21 +93,46 @@
     setNav({});
     const idx = await loadIndex();
     const enabled = Object.fromEntries(idx.subjects.map((s) => [s.subject, s]));
+    const ready = idx.subjects.reduce((a, s) => a + s.indicators.reduce((b, i) => b + i.count, 0), 0);
+    const svg = (d) => h("span", { class: "ic", html: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${d}</svg>` });
+    const infoRow = (icon, color, title, sub, href) => h(href ? "a" : "div",
+      { class: "row info", href, target: href ? "_blank" : null, rel: href ? "noopener" : null },
+      h("span", { class: "icon", style: `background:${color}` }, icon),
+      h("span", { class: "row-body" }, h("div", { class: "row-sub" }, title), h("div", { class: "row-title small" }, sub)),
+      href ? chevron() : null);
+
     render(
-      h("h1", { class: "large-title" }, "O-NET ป.6"),
-      h("p", { class: "subtitle" }, "คลังข้อสอบย้อนหลัง ปีการศึกษา 2564–2568 จัดตามตัวชี้วัด"),
+      h("section", { class: "school" },
+        h("div", { class: "school-badge", html: SCHOOL_ICON }),
+        h("div", { class: "school-name" }, SCHOOL.name),
+        h("div", { class: "school-en" }, SCHOOL.nameEn),
+        h("div", { class: "school-org" }, SCHOOL.org)),
+      h("h1", { class: "large-title home-title" }, "คลังข้อสอบ O-NET ป.6"),
+      h("p", { class: "subtitle" }, "ฝึกทำข้อสอบจริงย้อนหลัง 5 ปี จัดตามตัวชี้วัด พร้อมเฉลยและคำอธิบายทุกข้อ"),
+      h("div", { class: "stats-row" },
+        h("div", { class: "stat-tile" }, h("b", {}, "5"), h("span", {}, "ปีการศึกษา", h("br"), "2564–2568")),
+        h("div", { class: "stat-tile" }, h("b", {}, "5"), h("span", {}, "รายวิชา", h("br"), "ตามหลักสูตร")),
+        h("div", { class: "stat-tile accent" }, h("b", {}, ready), h("span", {}, "ข้อ", h("br"), "พร้อมฝึกแล้ว"))),
       h("div", { class: "section-header" }, "เลือกวิชา"),
-      h("div", { class: "group" }, SUBJECTS.map((s) => {
+      h("div", { class: "subject-grid" }, SUBJECTS.map((s) => {
         const on = enabled[s.id];
         const n = on ? on.indicators.reduce((a, i) => a + i.count, 0) : 0;
-        return h("button", { class: "row", disabled: !on, onclick: () => go(`#/s/${s.id}`) },
-          h("span", { class: "icon", style: `background:${on ? s.color : "#C7C7CC"}` }, s.glyph),
-          h("span", { class: "row-body" },
-            h("div", { class: "row-title" }, s.name),
-            h("div", { class: "row-sub" }, on ? `${on.indicators.length} ตัวชี้วัด · ${n} ข้อ` : "เร็ว ๆ นี้")),
-          on ? chevron() : null);
+        return h("button", { class: `subject-tile${on ? "" : " off"}`, disabled: !on, style: `--c:${s.color}`, onclick: () => go(`#/s/${s.id}`) },
+          h("span", { class: "icon big" }, s.glyph),
+          h("span", { class: "st-name" }, s.name),
+          h("span", { class: "st-sub" }, on ? `${on.indicators.length} ตัวชี้วัด · ${n} ข้อ` : "เร็ว ๆ นี้"));
       })),
-      h("p", { class: "section-footer" }, "ทำข้อสอบได้ทันที ไม่ต้องเข้าสู่ระบบ คำตอบจะไม่ถูกส่งไปที่ใด"),
+      h("div", { class: "section-header" }, "วิธีใช้"),
+      h("div", { class: "steps" },
+        [["1", "เลือกวิชาและตัวชี้วัด"], ["2", "ทำข้อสอบแล้วกดตรวจคำตอบ"], ["3", "อ่านคำอธิบาย แล้วฝึกข้อที่ผิดซ้ำ"]]
+          .map(([n, t]) => h("div", { class: "step" }, h("span", { class: "step-n" }, n), h("span", {}, t)))),
+      h("p", { class: "section-footer" }, "ไม่ต้องเข้าสู่ระบบ คำตอบเก็บไว้ในเครื่องนี้เท่านั้น"),
+      h("div", { class: "section-header" }, "ข้อมูลโรงเรียน"),
+      h("div", { class: "group" },
+        infoRow(svg('<path d="M3 10 12 4l9 6M5 10v9h14v-9M10 19v-5h4v5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'), "#5856D6", "สังกัด", SCHOOL.orgFull),
+        infoRow(svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="#fff"/>'), "#FF3B30", "ที่อยู่", SCHOOL.address,
+          "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(SCHOOL.name + " " + SCHOOL.district)),
+        infoRow(svg('<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z" fill="#fff"/>'), "#1877F2", "Facebook", "n.tb.school", SCHOOL.facebook)),
       footer(),
     );
   }
@@ -343,7 +378,7 @@
     );
   }
 
-  const footer = () => h("p", { class: "footer-note" }, "ข้อสอบ O-NET ป.6 ปีการศึกษา 2564–2568 จากสถาบันทดสอบทางการศึกษาแห่งชาติ (สทศ.)", h("br"), "คำอธิบายเฉลยและตัวชี้วัดจัดทำเพื่อการฝึกในโรงเรียน");
+  const footer = () => h("p", { class: "footer-note" }, h("b", {}, SCHOOL.name), h("br"), "ข้อสอบ O-NET ป.6 ปีการศึกษา 2564–2568 จากสถาบันทดสอบทางการศึกษาแห่งชาติ (สทศ.)", h("br"), "คำอธิบายเฉลยและตัวชี้วัดจัดทำเพื่อการฝึกในโรงเรียน");
 
   // ---------- router ----------
   async function route() {
