@@ -36,7 +36,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(0,122,255,.4
 .navbar {
   position: sticky; top: 0; z-index: 10;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-  min-height: calc(52px + var(--safe-top)); padding: var(--safe-top) 8px 0;
+  min-height: calc(52px + var(--safe-top));
+  padding: var(--safe-top) max(8px, calc((100% - 720px) / 2 + 8px)) 0;
   background: rgba(242,242,247,.78);
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
   border-bottom: .5px solid transparent; transition: border-color .2s;
@@ -97,7 +98,8 @@ button.row:active { background: #E5E5EA; }
 .btn.tinted { background: rgba(0,122,255,.12); color: var(--blue); }
 .btn.green { background: var(--green); }
 .btn-row { display: flex; gap: 10px; margin-top: 16px; }
-.btn-row .btn { flex: 1; }
+.btn-row .btn { flex: 1 1 0; width: auto; min-width: 0; }
+.btn-row .btn-prev { flex: 0 0 auto; padding: 12px 22px; }
 
 .segmented { display: flex; background: var(--fill); border-radius: 10px; padding: 2px; margin-top: 4px; }
 .segmented button { flex: 1; padding: 7px 8px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--label); transition: background .2s, box-shadow .2s; }

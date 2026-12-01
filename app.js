@@ -9,6 +9,7 @@
     { id: "technology", name: "เทคโนโลยี", color: "#5856D6", glyph: "</>" },
     { id: "english", name: "ภาษาอังกฤษ", color: "#FF2D55", glyph: "A" },
   ];
+  const DATA_V = 3; // เปลี่ยนเลขเมื่ออัปเดตไฟล์ข้อมูล
   const SCHOOL = {
     name: "โรงเรียนบ้านโนนสว่างท่ากระบือ",
     nameEn: "BAN NONSWANG THAKRABUE SCHOOL",
@@ -67,11 +68,11 @@
   }
 
   async function loadIndex() {
-    if (!index) index = await (await fetch("data/index.json")).json();
+    if (!index) index = await (await fetch(`data/index.json?v=${DATA_V}`)).json();
     return index;
   }
   async function loadSubject(id) {
-    if (!subjectCache[id]) subjectCache[id] = await (await fetch(`data/${id}.json`)).json();
+    if (!subjectCache[id]) subjectCache[id] = await (await fetch(`data/${id}.json?v=${DATA_V}`)).json();
     return subjectCache[id];
   }
   const subjMeta = (id) => SUBJECTS.find((s) => s.id === id);
@@ -277,7 +278,8 @@
         const correct = Array.isArray(q.answer) ? q.answer : [q.answer];
         st.correct = correct.includes(st.value);
       } else if (q.type === "numeric") {
-        const v = parseFloat(String(st.value || "").replace(/[,\s]/g, ""));
+        const raw = String(st.value || "").replace(/[๐-๙]/g, (d) => "๐๑๒๓๔๕๖๗๘๙".indexOf(d)).replace(/[^\d.\-]/g, "");
+        const v = /^-?\d*\.?\d+$/.test(raw) ? parseFloat(raw) : NaN;
         st.correct = !Number.isNaN(v) && Math.abs(v - Number(q.answer)) < 1e-9;
       } else st.correct = false;
       st.checked = true;
@@ -331,7 +333,7 @@
       answerArea,
       fbArea,
       h("div", { class: "btn-row" },
-        i > 0 ? h("button", { class: "btn tinted", style: "flex:0 0 auto", onclick: () => go(`#/q/${subj}/${enc(code)}/${i - 1}`) }, "ก่อนหน้า") : null,
+        i > 0 ? h("button", { class: "btn tinted btn-prev", onclick: () => go(`#/q/${subj}/${enc(code)}/${i - 1}`) }, "ก่อนหน้า") : null,
         nextBtn),
     ].flat().filter(Boolean));
     renderAnswerArea(); renderFeedback(); updateButton(); renderDots();
