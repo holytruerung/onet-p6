@@ -323,3 +323,5 @@ a.row:active { background: #E5E5EA; }
 .ind-years { font-size: 12px; color: var(--label3); }
 @media (min-width: 560px) { .ind-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 700px) { .ind-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.btn.game-btn { background: linear-gradient(180deg, #FF9F0A, #FF6B00); box-shadow: 0 3px 0 #C24E00; }

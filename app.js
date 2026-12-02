@@ -285,6 +285,9 @@
       seg,
       h("div", { class: "btn-row" },
         h("button", { class: "btn", onclick: start }, checked ? "เริ่มใหม่" : "เริ่มทำข้อสอบ")),
+      window.OnetGame && ind.questions.filter(window.OnetGame.SCORABLE).length >= 2
+        ? h("div", { class: "btn-row" }, h("button", { class: "btn game-btn", onclick: () => go(`#/g/${subj}/${enc(code)}`) }, "⚔️ เล่นโหมดเกม"))
+        : null,
       checked && checked < run.order.length
         ? h("div", { class: "btn-row" }, h("button", { class: "btn tinted", onclick: () => go(`#/q/${subj}/${enc(code)}/${firstUnchecked(run)}`) }, `ทำต่อ (${checked}/${run.order.length})`))
         : null,
@@ -483,6 +486,16 @@
 
   const footer = () => h("p", { class: "footer-note" }, h("b", {}, SCHOOL.name), h("br"), "ข้อสอบ O-NET ป.6 ปีการศึกษา 2564–2568 จากสถาบันทดสอบทางการศึกษาแห่งชาติ (สทศ.)", h("br"), "คำอธิบายเฉลยและตัวชี้วัดจัดทำเพื่อการฝึกในโรงเรียน");
 
+  // ---------- โหมดเกม ----------
+  async function screenGame(subj, code) {
+    const ind = await getGroup(subj, code);
+    if (!ind) return go(`#/s/${subj}`);
+    setNav({ title: "โหมดเกม", back: `#/i/${subj}/${enc(code)}`, backLabel: groupLabel(ind, code), always: true });
+    const box = h("div");
+    render(box);
+    window.OnetGame.start(box, { questions: ind.questions, title: ind.isSet ? ind.text : `${code} ${ind.text}`, onExit: () => go(`#/i/${subj}/${enc(code)}`) });
+  }
+
   // ---------- router ----------
   async function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
@@ -491,6 +504,7 @@
       else if (parts[0] === "i") await screenIndicator(parts[1], parts[2]);
       else if (parts[0] === "q") await screenQuestion(parts[1], parts[2], parseInt(parts[3], 10) || 0);
       else if (parts[0] === "r") await screenResult(parts[1], parts[2]);
+      else if (parts[0] === "g") await screenGame(parts[1], parts[2]);
       else await screenHome();
     } catch (err) {
       console.error(err);
