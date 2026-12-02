@@ -291,12 +291,6 @@
       checked === (run && run.order.length)
         ? h("div", { class: "btn-row" }, h("button", { class: "btn tinted", onclick: () => go(`#/r/${subj}/${enc(code)}`) }, "ดูผลครั้งล่าสุด"))
         : null,
-      h("div", { class: "section-header" }, "ข้อสอบในชุดนี้"),
-      h("div", { class: "group" }, ind.questions.map((q) =>
-        h("div", { class: "row plain" },
-          h("span", { class: "row-body" },
-            h("div", { class: "row-title" }, srcLabel(q)),
-            h("div", { class: "row-sub" }, TYPE_TH[q.type] || q.type))))),
       h("p", { class: "section-footer" }, "ข้อสอบและเฉลยจาก สทศ. · การจับคู่ตัวชี้วัดและคำอธิบายจัดทำโดยครู เพื่อใช้ฝึกในโรงเรียน"),
       footer(),
     );
