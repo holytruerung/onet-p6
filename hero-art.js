@@ -30,7 +30,7 @@ window.HERO_ART = (() => {
     },
   };
   const img = (id, [n, x, y, w, h, flip]) =>
-    `<image href="img/hero/${id}_${n}.png" x="${x}" y="${y}" width="${w}" height="${h}"${flip ? ` transform="matrix(-1 0 0 1 ${2 * x + w} 0)"` : ""}/>`;
+    `<image href="img/hero/${id}_${n}.png?v=2" x="${x}" y="${y}" width="${w}" height="${h}"${flip ? ` transform="matrix(-1 0 0 1 ${2 * x + w} 0)"` : ""}/>`;
   const org = ([x, y]) => ` style="transform-origin:${x}px ${y}px"`;
   function svg(id) {
     const a = A[id];
