@@ -277,3 +277,28 @@ a.row:active { background: #E5E5EA; }
 .tfb.selected { background: var(--blue); color: #fff; box-shadow: none; }
 .tfb.correct { background: var(--green); color: #fff; box-shadow: none; }
 .tfb.wrong { background: var(--red); color: #fff; box-shadow: none; }
+
+/* ---------- ปุ่มและหน้าต่างรหัสครู ---------- */
+.nav-right .admin-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
+  background: rgba(0,122,255,.12); color: var(--blue); font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.nav-right .admin-btn:active { opacity: .7; }
+.pin-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.35); display: grid; place-items: center; padding: 20px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: rise .2s; }
+.pin-card { width: 100%; max-width: 340px; background: rgba(255,255,255,.96); border-radius: 22px; padding: 24px 20px 18px; text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+.pin-icon { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 16px; display: grid; place-items: center;
+  background: linear-gradient(150deg, #0A84FF, #5E5CE6); }
+.pin-card h3 { margin: 0; font-size: 20px; }
+.pin-card p { margin: 4px 0 14px; color: var(--label3); font-size: 15px; }
+.pin-input { width: 100%; font: inherit; font-size: 28px; letter-spacing: .5em; text-align: center; padding: 10px 12px 10px calc(12px + .5em);
+  border-radius: 14px; border: 2px solid transparent; background: var(--bg); color: var(--label); }
+.pin-input:focus { outline: none; border-color: var(--blue); background: #fff; }
+.pin-msg { min-height: 22px; margin-top: 6px; color: var(--red-ink); font-size: 14px; font-weight: 600; }
+.pin-actions { display: flex; gap: 10px; margin-top: 6px; }
+.pin-actions .btn { flex: 1; }
+.pin-note { font-size: 12px !important; margin: 12px 0 0 !important; }
+.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.nav-back { grid-column: 1; } .nav-title { grid-column: 2; } .nav-right { grid-column: 3; }

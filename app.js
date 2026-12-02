@@ -105,8 +105,53 @@
   }
 
   // ---------- screens ----------
+  // ---------- ปุ่มเข้าหน้าครู (รหัสเก็บเป็นค่าแฮช ไม่เก็บตัวเลขจริง) ----------
+  const ADMIN_URL = "https://script.google.com/macros/s/AKfycbzdCuxfZQ71k1qxZh-iK1FwB7yxpIa1EiD7Cp-dU8ny3DjnumGsoohKCQL0ckomMiEPKA/exec";
+  const ADMIN_PIN_SHA256 = "3ea87a56da3844b420ec2925ae922bc731ec16a4fc44dcbeafdad49b0e61d39c";
+  async function sha256(s) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  function adminButton() {
+    return h("button", { class: "admin-btn", onclick: openAdminPin, "aria-label": "เข้าหน้าครู" },
+      h("span", { html: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>' }),
+      "Admin (ครู)");
+  }
+  function openAdminPin() {
+    const input = h("input", { class: "pin-input", type: "password", inputmode: "numeric", maxlength: "6", autocomplete: "off", placeholder: "••••••", "aria-label": "รหัสครู 6 หลัก" });
+    const msg = h("div", { class: "pin-msg", role: "alert" });
+    const close = () => overlay.remove();
+    const submit = async () => {
+      const v = input.value.trim().replace(/[๐-๙]/g, (d) => "๐๑๒๓๔๕๖๗๘๙".indexOf(d));
+      if (!v) return;
+      if ((await sha256(v)) === ADMIN_PIN_SHA256) {
+        close();
+        window.open(ADMIN_URL, "_blank", "noopener");
+      } else {
+        msg.textContent = "รหัสไม่ถูกต้อง";
+        input.value = "";
+        input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+        input.focus();
+      }
+    };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); if (e.key === "Escape") close(); });
+    const overlay = h("div", { class: "pin-overlay", onclick: (e) => { if (e.target === overlay) close(); } },
+      h("div", { class: "pin-card", role: "dialog", "aria-modal": "true", "aria-label": "เข้าสู่หน้าครู" },
+        h("div", { class: "pin-icon", html: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2"/></svg>' }),
+        h("h3", {}, "สำหรับครู"),
+        h("p", {}, "ใส่รหัส 6 หลัก เพื่อเข้าไปจัดการข้อสอบ"),
+        input, msg,
+        h("div", { class: "pin-actions" },
+          h("button", { class: "btn tinted", onclick: close }, "ยกเลิก"),
+          h("button", { class: "btn", onclick: submit }, "เข้าสู่ระบบ")),
+        h("p", { class: "pin-note" }, "หน้าครูจะให้เข้าสู่ระบบด้วย Gmail ที่ผู้ดูแลเพิ่มไว้เท่านั้น")));
+    document.body.append(overlay);
+    setTimeout(() => input.focus(), 50);
+  }
+
   async function screenHome() {
     setNav({});
+    navRight.replaceChildren(adminButton());
     const idx = await loadIndex();
     const enabled = Object.fromEntries(idx.subjects.map((s) => [s.subject, s]));
     const ready = idx.subjects.reduce((a, s) => a + s.indicators.reduce((b, i) => b + i.count, 0), 0);
