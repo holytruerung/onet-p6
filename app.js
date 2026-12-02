@@ -105,12 +105,14 @@
   }
 
   // ---------- screens ----------
-  // ---------- ปุ่มเข้าหน้าครู (รหัสเก็บเป็นค่าแฮช ไม่เก็บตัวเลขจริง) ----------
+  // ---------- ปุ่มเข้าหน้าครู (รหัสตรวจที่เซิร์ฟเวอร์ ไม่อยู่ในหน้าเว็บ) ----------
   const ADMIN_URL = "admin/";
-  const ADMIN_PIN_SHA256 = "3ea87a56da3844b420ec2925ae922bc731ec16a4fc44dcbeafdad49b0e61d39c";
-  async function sha256(s) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  async function adminLogin(pin) {
+    const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "login", payload: { pin, name: localStorage.getItem("onet_name") || "" } }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error);
+    sessionStorage.setItem("onet_tok", d.data.token);
   }
   function adminButton() {
     return h("button", { class: "admin-btn", onclick: openAdminPin, "aria-label": "เข้าหน้าครู" },
@@ -124,11 +126,13 @@
     const submit = async () => {
       const v = input.value.trim().replace(/[๐-๙]/g, (d) => "๐๑๒๓๔๕๖๗๘๙".indexOf(d));
       if (!v) return;
-      if ((await sha256(v)) === ADMIN_PIN_SHA256) {
+      msg.textContent = "กำลังตรวจรหัส…";
+      try {
+        await adminLogin(v);
         close();
         location.href = ADMIN_URL;
-      } else {
-        msg.textContent = "รหัสไม่ถูกต้อง";
+      } catch (err) {
+        msg.textContent = err.message === "Failed to fetch" ? "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง" : err.message;
         input.value = "";
         input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
         input.focus();
@@ -144,7 +148,7 @@
         h("div", { class: "pin-actions" },
           h("button", { class: "btn tinted", onclick: close }, "ยกเลิก"),
           h("button", { class: "btn", onclick: submit }, "เข้าสู่ระบบ")),
-        h("p", { class: "pin-note" }, "หน้าครูจะให้เข้าสู่ระบบด้วย Gmail ที่ผู้ดูแลเพิ่มไว้เท่านั้น")));
+        h("p", { class: "pin-note" }, "รหัสตรวจที่เซิร์ฟเวอร์ ใช้ได้ 6 ชั่วโมงต่อการเข้าหนึ่งครั้ง")));
     document.body.append(overlay);
     setTimeout(() => input.focus(), 50);
   }

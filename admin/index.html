@@ -5,7 +5,6 @@
 <meta name="robots" content="noindex">
 <title>หน้าครู · คลังข้อสอบ O-NET ป.6</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -77,7 +76,7 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
 .spin{width:34px;height:34px;border:3px solid var(--fill);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 12px}@keyframes sp{to{transform:rotate(360deg)}}
 .login{max-width:360px;text-align:center}.login h1{font-size:20px;margin:12px 0 2px;color:var(--ink)}.login p{margin:0 0 18px}
 .login-icon{width:60px;height:60px;margin:0 auto;border-radius:18px;display:grid;place-items:center;background:linear-gradient(150deg,#0A84FF,#5E5CE6)}
-#gbtn{display:flex;justify-content:center;min-height:44px}.lmsg{min-height:22px;margin-top:10px;color:#D70015;font-size:14px;font-weight:600}
+.pinform{display:grid;gap:10px}.pinbox{font:inherit;font-size:26px;letter-spacing:.4em;text-align:center;padding:10px;border-radius:14px;border:2px solid transparent;background:#fff}.namebox{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid transparent;background:#fff;text-align:center}.pinbox:focus,.namebox:focus{outline:none;border-color:var(--blue)}.lmsg{min-height:22px;margin-top:10px;color:#D70015;font-size:14px;font-weight:600}
 .lnote{font-size:13px;margin-top:8px!important}.lback{display:inline-block;margin-top:10px;color:var(--blue);text-decoration:none;font-size:14px}
 .signout{margin-left:8px;color:var(--blue);font-size:13px;text-decoration:underline;cursor:pointer;background:none;border:0}
 .tf{display:flex;gap:8px;align-items:center;margin:6px 0}.tf input{flex:1}.tf select{width:110px}
@@ -88,9 +87,12 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
   <div class="login-icon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2"/></svg></div>
   <h1>หน้าครู · คลังข้อสอบ O-NET ป.6</h1>
   <p>โรงเรียนบ้านโนนสว่างท่ากระบือ</p>
-  <div id="gbtn"></div>
+  <form id="gbtn" class="pinform" onsubmit="doLogin(event)">
+    <input id="pin" class="pinbox" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="รหัสครู" aria-label="รหัสครู">
+    <input id="tname" class="namebox" type="text" maxlength="60" placeholder="ชื่อของคุณ (บันทึกว่าใครแก้ไข)" aria-label="ชื่อครู">
+    <button class="btn" type="submit" id="pinbtn">เข้าจัดการข้อสอบ</button>
+  </form>
   <div id="lmsg" class="lmsg"></div>
-  <p class="lnote">เข้าได้เฉพาะ Gmail ที่ผู้ดูแลเพิ่มไว้ในรายชื่อครู</p>
   <a href="../" class="lback">← กลับหน้านักเรียน</a>
 </div></div>
 
@@ -173,7 +175,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function safe(s){return esc(s).replace(/&lt;(\/?)(u|b|br|table|tr|td|th)&gt;/g,'<$1$2>').replace(/&lt;(t[hd]) (colspan|rowspan)=&quot;(\d+)&quot;&gt;/g,'<$1 $2="$3">')}
 var API_URL='https://script.google.com/macros/s/AKfycbzlcHQZup5f79wzBBp7Yh9XouyRyxKXojVz3WHmHW-c0NXsArUgZabDI0PtKUnKL24V/exec',CLIENT_ID='536295376638-i737unh7gasbp4975kged0lonha0pnb0.apps.googleusercontent.com',TOKEN=sessionStorage.getItem('onet_tok')||'';
-function api(action,payload){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN,action:action,payload:payload||{}})}).then(function(r){return r.json()}).then(function(d){if(!d.ok){if(/เข้าสู่ระบบ/.test(d.error))signOut(d.error);throw d.error}return d.data},function(e){throw typeof e==='string'?e:'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'})}
+function api(action,payload){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN,action:action,payload:payload||{}})}).then(function(r){return r.json()}).then(function(d){if(!d.ok){if(/เข้าสู่ระบบ|หมดเวลา|รหัสครู/.test(d.error)&&action!=='login')signOut(d.error);throw d.error}return d.data},function(e){throw typeof e==='string'?e:'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'})}
 function run(fn){var a=[].slice.call(arguments,1);
   if(fn==='bootstrap')return api('bootstrap');
   if(fn==='setOpen')return api('setOpen',{ids:a[0],open:a[1]});
@@ -181,20 +183,19 @@ function run(fn){var a=[].slice.call(arguments,1);
   if(fn==='saveQuestion')return api('save',a[0]);
   if(fn==='deleteQuestion')return api('delete',{id:a[0]});
   return Promise.reject('ไม่รู้จักคำสั่ง '+fn)}
-function signOut(msg){TOKEN='';sessionStorage.removeItem('onet_tok');try{google.accounts.id.disableAutoSelect()}catch(e){}location.hash='';if(msg)sessionStorage.setItem('onet_msg',msg);location.reload()}
-function onCredential(r){TOKEN=r.credential;sessionStorage.setItem('onet_tok',TOKEN);$('lmsg').textContent='';start()}
+function signOut(msg){TOKEN='';sessionStorage.removeItem('onet_tok');location.hash='';if(msg)sessionStorage.setItem('onet_msg',msg);location.reload()}
+function doLogin(ev){ev.preventDefault();var pin=$('pin').value.trim().replace(/[๐-๙]/g,function(d){return '๐๑๒๓๔๕๖๗๘๙'.indexOf(d)}),nm=$('tname').value.trim();if(!pin)return;
+  localStorage.setItem('onet_name',nm);$('pinbtn').disabled=true;$('lmsg').textContent='';
+  api('login',{pin:pin,name:nm}).then(function(d){TOKEN=d.token;sessionStorage.setItem('onet_tok',TOKEN);start()}).catch(function(e){$('lmsg').textContent=e;$('pin').value='';$('pin').focus()}).then(function(){$('pinbtn').disabled=false})}
 function initLogin(){var m=sessionStorage.getItem('onet_msg');if(m){$('lmsg').textContent=m;sessionStorage.removeItem('onet_msg')}
-  if(!CLIENT_ID){$('lmsg').textContent='ยังไม่ได้ตั้งค่าการเข้าสู่ระบบ';return}
-  if(!window.google||!google.accounts){return setTimeout(initLogin,200)}
-  google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCredential,auto_select:true,ux_mode:'popup'});
-  google.accounts.id.renderButton($('gbtn'),{theme:'filled_blue',size:'large',shape:'pill',text:'signin_with',locale:'th'});
-  if(TOKEN)start();else google.accounts.id.prompt()}
+  $('tname').value=localStorage.getItem('onet_name')||'';
+  if(TOKEN)start();else $('pin').focus()}
 window.addEventListener('load',initLogin);
 function toast(m,err){var t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},err?5000:2200)}
 
 function start(){$('gbtn').style.display='none';$('lmsg').innerHTML='<div class="spin"></div>กำลังโหลดข้อสอบ…';run('bootstrap').then(function(d){
   S.me=d.me;S.inds=d.indicators;S.qs=d.questions;S.site='https://ntbschool.github.io/onet/';S.subj=d.me.subjects[0];
-  $('who').innerHTML=esc(d.me.name)+' · '+esc(d.me.email)+' <button class="signout" onclick="signOut()">ออกจากระบบ</button><br><a href="'+esc(S.site)+'">เปิดหน้านักเรียน ↗</a>';
+  $('who').innerHTML=esc(d.me.name)+(d.me.email?' · '+esc(d.me.email):'')+' <button class="signout" onclick="signOut()">ออกจากระบบ</button><br><a href="'+esc(S.site)+'">เปิดหน้านักเรียน ↗</a>';
   $('loading').remove();renderSubjects();renderFilters();renderList();
 }).catch(function(e){$('gbtn').style.display='';$('lmsg').textContent=e})}
 
