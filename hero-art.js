@@ -4,12 +4,13 @@
 window.HERO_ART = (() => {
   const A = {
     knight: {
-      legB: ["leg1", 76, 341, 118, 169], legF: ["leg2", 176, 341, 113, 168],
-      armB: [["arm", 65, 256, 100, 161]],
-      torso: ["torso", 100, 216, 171, 173],
-      head: ["head", 25, 8, 246, 237],
-      armF: [["swordarm", 246, 183, 116, 216]],
-      o: { legB: [151, 351], legF: [221, 351], armB: [130, 281], armF: [258, 311], head: [185, 236], bob: [190, 510] },
+      legB: ["leg1", 116, 353, 103, 157], legF: ["leg2", 196, 353, 100, 157],
+      torso: ["torso", 125, 241, 145, 154],
+      armB: [["arm", 108, 271, 72, 138]],
+      head: ["head", 35, 30, 245, 246],
+      armF: [["swordarm", 218, 96, 125, 265]],
+      backArmFront: true,
+      o: { legB: [156, 358], legF: [236, 358], armB: [153, 283], armF: [243, 286], head: [200, 258], bob: [200, 510] },
     },
     lady: {
       legB: ["leg1", 122, 360, 113, 150], legF: ["leg2", 186, 361, 118, 149],
@@ -34,13 +35,15 @@ window.HERO_ART = (() => {
   function svg(id) {
     const a = A[id];
     if (!a) return null;
+    const armB = `<g class="arm-b"${org(a.o.armB)}>${a.armB.map((p) => img(id, p)).join("")}</g>`;
     return `<svg class="hero-svg art" viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <ellipse cx="200" cy="510" rx="95" ry="12" fill="rgba(0,0,0,.22)"/>
 <g class="bob"${org(a.o.bob)}>
  <g class="leg leg-b"${org(a.o.legB)}>${img(id, a.legB)}</g>
- <g class="arm-b"${org(a.o.armB)}>${a.armB.map((p) => img(id, p)).join("")}</g>
+ ${a.backArmFront ? "" : armB}
  <g class="leg leg-f"${org(a.o.legF)}>${img(id, a.legF)}</g>
  <g class="torso">${img(id, a.torso)}</g>
+ ${a.backArmFront ? armB : ""}
  <g class="head"${org(a.o.head)}>${img(id, a.head)}</g>
  <g class="arm"${org(a.o.armF)}>${a.armF.map((p) => img(id, p)).join("")}</g>
 </g></svg>`;
