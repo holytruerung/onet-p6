@@ -83,6 +83,20 @@
     }
     return index;
   }
+  const setCache = {};
+  async function loadSet(id) {
+    if (!setCache[id]) setCache[id] = await fromApi(`action=set&id=${enc(id)}`);
+    return setCache[id];
+  }
+  const isSet = (code) => String(code).startsWith("set:");
+  const srcLabel = (q) => (String(q.id).startsWith("new-") ? "ข้อสอบจากครู" : `O-NET ${q.year} · ข้อ ${q.no}`);
+  // ตัวชี้วัด หรือ ชุดข้อสอบ ที่ครูจัด (code ขึ้นต้นด้วย set:)
+  async function getGroup(subj, code) {
+    if (isSet(code)) { try { return (await loadSet(code.slice(4))).indicator; } catch { return null; } }
+    const data = await loadSubject(subj);
+    return data.indicators.find((i) => i.code === code) || null;
+  }
+  const groupLabel = (ind, code) => (ind && ind.isSet ? ind.text : code);
   async function loadSubject(id) {
     if (!subjectCache[id]) {
       try { subjectCache[id] = await fromApi(`action=subject&s=${enc(id)}`); }
@@ -182,10 +196,11 @@
       h("div", { class: "subject-grid" }, SUBJECTS.map((s) => {
         const on = enabled[s.id];
         const n = on ? on.indicators.reduce((a, i) => a + i.count, 0) : 0;
+        const ns = on && on.sets ? on.sets.length : 0;
         return h("button", { class: `subject-tile${on ? "" : " off"}`, disabled: !on, style: `--c:${s.color}`, onclick: () => go(`#/s/${s.id}`) },
           h("span", { class: "icon big" }, s.glyph),
           h("span", { class: "st-name" }, s.name),
-          h("span", { class: "st-sub" }, on ? `${on.indicators.length} ตัวชี้วัด · ${n} ข้อ` : "เร็ว ๆ นี้"));
+          h("span", { class: "st-sub" }, on ? [ns ? `${ns} ชุด` : "", on.indicators.length ? `${on.indicators.length} ตัวชี้วัด` : "", n ? `${n} ข้อ` : ""].filter(String).join(" · ") : "เร็ว ๆ นี้"));
       })),
       h("div", { class: "section-header" }, "วิธีใช้"),
       h("div", { class: "steps" },
@@ -210,8 +225,19 @@
     setNav({ title: meta.name, back: "#/", backLabel: "วิชา" });
     render(
       h("h1", { class: "large-title" }, meta.name),
-      h("p", { class: "subtitle" }, `${s.indicators.length} ตัวชี้วัดที่เปิดให้ฝึก`),
-      h("div", { class: "section-header" }, "เลือกตัวชี้วัด"),
+      h("p", { class: "subtitle" }, [(s.sets || []).length ? `${s.sets.length} ชุดข้อสอบ` : "", s.indicators.length ? `${s.indicators.length} ตัวชี้วัด` : ""].filter(String).join(" · ") + " ที่เปิดให้ฝึก"),
+      (s.sets || []).length ? h("div", { class: "section-header" }, "ชุดข้อสอบที่ครูจัด") : null,
+      (s.sets || []).length ? h("div", { class: "ind-grid" }, s.sets.map((t) => {
+        const code = "set:" + t.id;
+        const run = loadRun(subj, code);
+        const done = run ? Object.values(run.answers).filter((a) => a.checked).length : 0;
+        return h("button", { class: "ind-tile set-tile", style: `--c:${meta.color}`, onclick: () => go(`#/i/${subj}/${enc(code)}`), "aria-label": `${t.title} ${t.count} ข้อ` },
+          h("span", { class: "ind-top" }, h("span", { class: "icon big" }, "10"), done ? h("span", { class: "ind-done" }, `ทำแล้ว ${done}/${run.order.length}`) : null),
+          h("span", { class: "ind-name" }, t.title),
+          t.description ? h("span", { class: "ind-code" }, t.description) : null,
+          h("span", { class: "ind-foot" }, h("span", { class: "ind-count" }, `${t.count} ข้อ`), h("span", { class: "ind-years" }, "ชุดฝึกจากครู")));
+      })) : null,
+      s.indicators.length ? h("div", { class: "section-header" }, "เลือกตัวชี้วัด") : null,
       h("div", { class: "ind-grid" }, s.indicators.map((i) => {
         const run = loadRun(subj, i.code);
         const done = run ? Object.values(run.answers).filter((a) => a.checked).length : 0;
@@ -233,10 +259,9 @@
 
   async function screenIndicator(subj, code) {
     const meta = subjMeta(subj);
-    const data = await loadSubject(subj);
-    const ind = data.indicators.find((i) => i.code === code);
+    const ind = await getGroup(subj, code);
     if (!ind) return go(`#/s/${subj}`);
-    setNav({ title: code, back: `#/s/${subj}`, backLabel: meta.name });
+    setNav({ title: groupLabel(ind, code), back: `#/s/${subj}`, backLabel: meta.name });
     const years = Object.entries(ind.count_by_year).filter(([, c]) => c);
     let shuffle = false;
     const run = loadRun(subj, code);
@@ -251,7 +276,7 @@
     const start = () => { saveRun(subj, code, newRun(ind, { shuffle })); go(`#/q/${subj}/${enc(code)}/0`); };
     render(
       h("div", { class: "hero" },
-        h("div", { class: "code" }, `ตัวชี้วัด ${code}`),
+        h("div", { class: "code" }, ind.isSet ? "ชุดข้อสอบที่ครูจัด · " + ind.questions.length + " ข้อ" : `ตัวชี้วัด ${code}`),
         h("h2", {}, ind.text),
         h("div", { class: "stats" },
           h("div", { class: "stat" }, h("b", {}, ind.questions.length), h("span", {}, "ข้อ")),
@@ -270,7 +295,7 @@
       h("div", { class: "group" }, ind.questions.map((q) =>
         h("div", { class: "row plain" },
           h("span", { class: "row-body" },
-            h("div", { class: "row-title" }, `ปี ${q.year} · ข้อ ${q.no}`),
+            h("div", { class: "row-title" }, srcLabel(q)),
             h("div", { class: "row-sub" }, TYPE_TH[q.type] || q.type))))),
       h("p", { class: "section-footer" }, "ข้อสอบและเฉลยจาก สทศ. · การจับคู่ตัวชี้วัดและคำอธิบายจัดทำโดยครู เพื่อใช้ฝึกในโรงเรียน"),
       footer(),
@@ -279,8 +304,7 @@
   const firstUnchecked = (run) => Math.max(0, run.order.findIndex((id) => !(run.answers[id] && run.answers[id].checked)));
 
   async function screenQuestion(subj, code, i) {
-    const data = await loadSubject(subj);
-    const ind = data.indicators.find((x) => x.code === code);
+    const ind = await getGroup(subj, code);
     if (!ind) return go(`#/s/${subj}`);
     let run = loadRun(subj, code);
     if (!run) { run = newRun(ind); saveRun(subj, code, run); }
@@ -288,7 +312,7 @@
     const q = ind.questions.find((x) => x.id === run.order[i]);
     const n = run.order.length;
     const st = run.answers[q.id] || (run.answers[q.id] = { value: null, checked: false, correct: false });
-    setNav({ title: `ข้อ ${i + 1}`, back: `#/i/${subj}/${enc(code)}`, backLabel: code, right: `${i + 1}/${n}`, always: true });
+    setNav({ title: `ข้อ ${i + 1}`, back: `#/i/${subj}/${enc(code)}`, backLabel: groupLabel(ind, code), right: `${i + 1}/${n}`, always: true });
 
     const isLast = i === n - 1;
     const nextBtn = h("button", { class: "btn" });
@@ -406,7 +430,7 @@
     const text = (q.text || "").replace(/\[รูป\]/g, "");
     card.append(...[
       h("div", { class: "q-meta" },
-        h("span", { class: "tag year" }, `O-NET ${q.year} · ข้อ ${q.no}`),
+        h("span", { class: "tag year" }, srcLabel(q)),
         h("span", { class: "tag ind" }, q.indicator_main),
         (q.indicator_other || []).map((c) => h("span", { class: "tag type" }, c)),
         h("span", { class: "tag type" }, TYPE_TH[q.type] || q.type)),
@@ -428,11 +452,10 @@
   }
 
   async function screenResult(subj, code) {
-    const data = await loadSubject(subj);
-    const ind = data.indicators.find((x) => x.code === code);
+    const ind = await getGroup(subj, code);
     const run = loadRun(subj, code);
     if (!ind || !run) return go(`#/i/${subj}/${enc(code)}`);
-    setNav({ title: "ผลคะแนน", back: `#/i/${subj}/${enc(code)}`, backLabel: code, always: true });
+    setNav({ title: "ผลคะแนน", back: `#/i/${subj}/${enc(code)}`, backLabel: groupLabel(ind, code), always: true });
     const n = run.order.length;
     const right = run.order.filter((id) => run.answers[id] && run.answers[id].correct).length;
     const pct = n ? right / n : 0;
@@ -447,7 +470,7 @@
 
     const restart = (only) => { saveRun(subj, code, newRun(ind, { shuffle: run.shuffle, only })); go(`#/q/${subj}/${enc(code)}/0`); };
     render(
-      h("div", { class: "q-card result" }, ring, h("h2", {}, msg), h("p", {}, `ตัวชี้วัด ${code}`),
+      h("div", { class: "q-card result" }, ring, h("h2", {}, msg), h("p", {}, ind.isSet ? ind.text : `ตัวชี้วัด ${code}`),
         h("div", { class: "btn-row" },
           wrongIds.length && wrongIds.length < n ? h("button", { class: "btn tinted", onclick: () => restart(wrongIds) }, `ทำข้อที่ผิด (${wrongIds.length})`) : null,
           h("button", { class: "btn", onclick: () => restart(null) }, "ทำใหม่ทั้งหมด"))),
@@ -457,7 +480,7 @@
         const ok = run.answers[id] && run.answers[id].correct;
         return h("button", { class: "row", onclick: () => go(`#/q/${subj}/${enc(code)}/${k}`) },
           h("span", { class: "icon", style: `background:${ok ? "#34C759" : "#FF3B30"}` }, ok ? "✓" : "✕"),
-          h("span", { class: "row-body" }, h("div", { class: "row-title" }, `ข้อ ${k + 1}`), h("div", { class: "row-sub" }, `O-NET ${q.year} ข้อ ${q.no}`)),
+          h("span", { class: "row-body" }, h("div", { class: "row-title" }, `ข้อ ${k + 1}`), h("div", { class: "row-sub" }, srcLabel(q))),
           chevron());
       })),
       footer(),
