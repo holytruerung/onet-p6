@@ -20,13 +20,11 @@
         back: '<path class="tail" d="M34 34q-20 4-17 28q8-13 19-17z" fill="#5A3825"/>',
         hat: '<path d="M31 41a21 21 0 0 1 42-3q-10-7-23-4q-9 2-19 7z" fill="#5A3825"/><path d="M33 33q19-10 39 0" stroke="#FF2D55" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="36" cy="32" r="4" fill="#FFD60A"/>',
         chest: '<circle cx="51" cy="74" r="4" fill="#FFD60A"/>' } },
-    { id: "student", name: "นักเรียนผู้กล้า", tag: "ขยันอ่าน สู้ทุกข้อ",
-      c: { body: "#FFFFFF", stroke: "#C7C7CC", sleeve: "#F2F2F7", pants: "#1F3A93", boot: "#1C1C1E", skin: "#F1C27D",
-        hat: '<path d="M31 41a21 21 0 0 1 42-5q-8-5-14-2q-9-6-28 7z" fill="#1C1C1E"/>',
-        chest: '<rect x="54" y="70" width="9" height="7" rx="1.5" fill="none" stroke="#1F3A93" stroke-width="1.4"/><path d="M47 63l4 6 4-6" fill="none" stroke="#C7C7CC" stroke-width="1.5"/>' } },
   ];
 
   function heroSVG(h) {
+    const art = window.HERO_ART && window.HERO_ART.svg(h.id);
+    if (art) return art;
     const c = h.c, st = c.stroke ? ` stroke="${c.stroke}" stroke-width="1.5"` : "";
     return `<svg class="hero-svg" viewBox="0 0 100 130" aria-hidden="true">
 <ellipse cx="50" cy="126" rx="26" ry="4" fill="rgba(0,0,0,.22)"/>

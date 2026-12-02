@@ -7,7 +7,7 @@
 .g-h2 { font-size: 24px; margin: 6px 0 0; text-align: center; }
 .g-sub { text-align: center; color: var(--label3); margin: 2px 0 14px; font-size: 15px; }
 .g-heroes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-@media (min-width: 620px) { .g-heroes { grid-template-columns: repeat(4, 1fr); } }
+.g-heroes { grid-template-columns: repeat(3, 1fr); }
 .g-hero-card { background: var(--card); border-radius: 20px; padding: 10px 8px 14px; display: grid; justify-items: center; gap: 2px;
   border: 3px solid transparent; box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
 .g-hero-card:active { transform: scale(.97); }
@@ -157,3 +157,13 @@
 .g-score div { background: var(--bg); border-radius: 14px; padding: 8px 4px; display: grid; } .g-score b { font-size: 22px; } .g-score span { font-size: 13px; color: var(--label3); }
 
 @media (prefers-reduced-motion: reduce) { .g-clouds, .idle * { animation: none !important; } }
+
+/* ตัวละครจากภาพ */
+.idle .arm-b { animation: g-sway 2.6s ease-in-out infinite reverse; }
+.walking .arm-b { animation: g-sway .64s ease-in-out infinite; }
+.hero-svg.art image { image-rendering: auto; }
+.g-heroes { gap: 8px; }
+.g-hero-card { min-width: 0; padding: 8px 4px 12px; }
+.g-hero-pic { width: 100%; max-width: 110px; height: auto; aspect-ratio: 100 / 130; }
+.g-hero-card b { font-size: 15px; line-height: 1.35; }
+.g-hero-card span { font-size: 12px; }
