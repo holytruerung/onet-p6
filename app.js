@@ -10,6 +10,7 @@
     { id: "english", name: "ภาษาอังกฤษ", color: "#FF2D55", glyph: "A" },
   ];
   const DATA_V = 3; // เปลี่ยนเลขเมื่ออัปเดตไฟล์ข้อมูล
+  const API_URL = ""; // ลิงก์ Apps Script (ฐานข้อมูล Google Sheet)
   const SCHOOL = {
     name: "โรงเรียนบ้านโนนสว่างท่ากระบือ",
     nameEn: "BAN NONSWANG THAKRABUE SCHOOL",
@@ -67,12 +68,26 @@
     setTimeout(() => t.remove(), 2200);
   }
 
+  // ข้อสอบมาจาก Google Sheet (ครูแก้ได้ที่หน้าครู) — ถ้าเชื่อมต่อไม่ได้ ใช้ไฟล์สำรองในเว็บ
+  async function fromApi(params) {
+    if (!API_URL) throw new Error("no api");
+    const r = await fetch(`${API_URL}?${params}`);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    return d;
+  }
   async function loadIndex() {
-    if (!index) index = await (await fetch(`data/index.json?v=${DATA_V}`)).json();
+    if (!index) {
+      try { index = await fromApi("action=index"); }
+      catch { index = await (await fetch(`data/index.json?v=${DATA_V}`)).json(); }
+    }
     return index;
   }
   async function loadSubject(id) {
-    if (!subjectCache[id]) subjectCache[id] = await (await fetch(`data/${id}.json?v=${DATA_V}`)).json();
+    if (!subjectCache[id]) {
+      try { subjectCache[id] = await fromApi(`action=subject&s=${enc(id)}`); }
+      catch { subjectCache[id] = await (await fetch(`data/${id}.json?v=${DATA_V}`)).json(); }
+    }
     return subjectCache[id];
   }
   const subjMeta = (id) => SUBJECTS.find((s) => s.id === id);
