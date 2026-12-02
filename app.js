@@ -10,7 +10,7 @@
     { id: "english", name: "ภาษาอังกฤษ", color: "#FF2D55", glyph: "A" },
   ];
   const DATA_V = 3; // เปลี่ยนเลขเมื่ออัปเดตไฟล์ข้อมูล
-  const API_URL = ""; // ลิงก์ Apps Script (ฐานข้อมูล Google Sheet)
+  const API_URL = "https://script.google.com/macros/s/AKfycbzlcHQZup5f79wzBBp7Yh9XouyRyxKXojVz3WHmHW-c0NXsArUgZabDI0PtKUnKL24V/exec"; // ฐานข้อมูล Google Sheet
   const SCHOOL = {
     name: "โรงเรียนบ้านโนนสว่างท่ากระบือ",
     nameEn: "BAN NONSWANG THAKRABUE SCHOOL",
@@ -265,6 +265,18 @@
           onkeydown: (e) => { if (e.key === "Enter" && !st.checked && String(st.value || "").trim()) check(); } });
         answerArea.append(h("div", { class: "numeric" }, h("label", {}, "คำตอบ (ตัวเลข)"), input));
         if (!st.checked) setTimeout(() => window.matchMedia("(pointer:fine)").matches && input.focus(), 50);
+      } else if (q.type === "tf_multi") {
+        const vals = Array.isArray(st.value) ? st.value : (st.value = q.statements.map(() => null));
+        answerArea.append(h("div", { class: "choices" }, q.statements.map((s, k) => {
+          const seg = (label, v) => {
+            let cls = "tfb";
+            if (st.checked) { if (q.answer[k] === v) cls += " correct"; else if (vals[k] === v) cls += " wrong"; }
+            else if (vals[k] === v) cls += " selected";
+            return h("button", { class: cls, disabled: st.checked, "aria-pressed": String(vals[k] === v),
+              onclick: () => { vals[k] = v; saveRun(subj, code, run); renderAnswerArea(); updateButton(); } }, label);
+          };
+          return h("div", { class: "tfrow" }, h("div", { class: "tftext", html: s }), h("div", { class: "tfseg" }, seg("ใช่", true), seg("ไม่ใช่", false)));
+        })));
       } else {
         answerArea.append(h("p", { class: "row-sub" }, "ข้อนี้ไม่ตรวจอัตโนมัติ กด “ดูเฉลย” เพื่อดูแนวคำตอบ"));
       }
@@ -273,13 +285,16 @@
     function answerLabel() {
       if (q.type === "mc") return Array.isArray(q.answer) ? (q.answer.length === 4 ? "ให้คะแนนทุกตัวเลือก" : `ข้อ ${q.answer.join(", ")}`) : `ข้อ ${q.answer}`;
       if (q.type === "numeric") return String(q.answer);
+      if (q.type === "tf_multi") return q.answer.map((v, k) => `${k + 1}) ${v ? "ใช่" : "ไม่ใช่"}`).join("  ");
       return "";
     }
+    const isScored = () => q.type === "mc" || q.type === "numeric" || q.type === "tf_multi";
+    const isReady = () => q.type === "tf_multi" ? Array.isArray(st.value) && st.value.every((v) => v !== null) : String(st.value ?? "").trim() !== "";
 
     function renderFeedback() {
       fbArea.replaceChildren();
       if (!st.checked) return;
-      const scored = q.type === "mc" || q.type === "numeric";
+      const scored = isScored();
       const ok = st.correct;
       fbArea.append(h("div", { class: `feedback ${scored ? (ok ? "ok" : "no") : "ok"}` },
         scored ? h("div", { class: "head" }, ok ? "✓ ถูกต้อง" : "✕ ยังไม่ถูก") : null,
@@ -296,6 +311,8 @@
         const raw = String(st.value || "").replace(/[๐-๙]/g, (d) => "๐๑๒๓๔๕๖๗๘๙".indexOf(d)).replace(/[^\d.\-]/g, "");
         const v = /^-?\d*\.?\d+$/.test(raw) ? parseFloat(raw) : NaN;
         st.correct = !Number.isNaN(v) && Math.abs(v - Number(q.answer)) < 1e-9;
+      } else if (q.type === "tf_multi") {
+        st.correct = q.answer.every((v, k) => st.value[k] === v);
       } else st.correct = false;
       st.checked = true;
       saveRun(subj, code, run);
@@ -304,11 +321,11 @@
     }
 
     function updateButton() {
-      const scored = q.type === "mc" || q.type === "numeric";
+      const scored = isScored();
       if (!st.checked) {
         nextBtn.textContent = scored ? "ตรวจคำตอบ" : "ดูเฉลย";
         nextBtn.className = "btn";
-        nextBtn.disabled = scored && !String(st.value ?? "").trim();
+        nextBtn.disabled = scored && !isReady();
         nextBtn.onclick = check;
       } else {
         nextBtn.disabled = false;
