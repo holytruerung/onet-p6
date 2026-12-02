@@ -33,7 +33,12 @@ window.HERO_ART = (() => {
     `<image href="img/hero/${id}_${n}.png?v=2" x="${x}" y="${y}" width="${w}" height="${h}"${flip ? ` transform="matrix(-1 0 0 1 ${2 * x + w} 0)"` : ""}/>`;
   const org = ([x, y]) => ` style="transform-origin:${x}px ${y}px"`;
   /* ตัวละครแบบรูปท่าทางทั้งตัว (สลับรูปตามจังหวะเกม) · ทุกท่าจัดเท้าและลำตัวตรงกันแล้ว */
-  const POSES = { knight: { w: 240, h: 252, ax: 125, v: 1 } };
+  const POSES = {
+    knight: { w: 240, h: 251, ax: 125, v: 3 },
+    ninja: { w: 242, h: 248, ax: 131, v: 3 },
+    lady: { w: 233, h: 250, ax: 120, v: 3 },
+    thai: { w: 248, h: 253, ax: 125, v: 3 },
+  };
   const POSE_NAMES = ["idle", "walk1", "walk2", "windup", "slash", "hurt"];
   function posedSVG(id) {
     const P = POSES[id];
@@ -58,5 +63,18 @@ window.HERO_ART = (() => {
  <g class="arm"${org(a.o.armF)}>${a.armF.map((p) => img(id, p)).join("")}</g>
 </g></svg>`;
   }
-  return { svg, ids: Object.keys(A), A };
+  /* สัตว์ประหลาด 3 ท่า (หันซ้าย) */
+  const MON = {
+    slime: { w: 232, h: 165, ax: 110 }, bat: { w: 253, h: 164, ax: 127, fly: true },
+    mush: { w: 211, h: 231, ax: 103 }, gob: { w: 225, h: 222, ax: 119 },
+    boss: { w: 337, h: 331, ax: 159, file: "boss" },
+  };
+  const MON_POSES = ["idle", "bite", "hurt"];
+  function monSVG(key) {
+    const M = MON[key], f = M.file || "mon_" + key;
+    return `<svg class="mon-svg" viewBox="0 0 ${M.w} ${M.h}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<ellipse cx="${M.ax}" cy="${M.h - 3}" rx="${M.w * .3}" ry="${Math.max(4, M.h * .03)}" fill="rgba(0,0,0,.22)"/>
+<g class="m-body${M.fly ? " m-fly" : ""}" style="transform-origin:${M.ax}px ${M.h}px">${MON_POSES.map((n) => `<image class="mpose mp-${n}" href="img/hero/${f}_${n}.png?v=3" width="${M.w}" height="${M.h}"${n === "idle" ? "" : ' style="display:none"'}/>`).join("")}</g></svg>`;
+  }
+  return { svg, ids: Object.keys(A), A, monSVG, monKeys: ["slime", "bat", "mush", "gob"], MON };
 })();

@@ -172,3 +172,13 @@
 .g-hero.posed { aspect-ratio: 240 / 252; height: 50%; left: 7%; }
 .idle .posed .bob { animation: g-breathe 1.8s ease-in-out infinite; }
 .walking .posed .bob { animation: g-walkbob .17s ease-in-out infinite alternate; }
+
+/* สัตว์ประหลาดจากภาพ */
+.g-mon.art { aspect-ratio: auto; height: 38%; right: 7%; }
+.g-mon.art.boss { height: 66%; right: 4%; }
+.g-mon.art.hurt svg { filter: brightness(1.5); }
+.g-mon .m-fly { animation-name: g-float; }
+.idle .g-mon.art .m-body.m-fly { animation: g-float 1.6s ease-in-out infinite; }
+.g-mon.art:has(.m-fly) { bottom: 26%; }
+.g-heroes { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 620px) { .g-heroes { grid-template-columns: repeat(4, 1fr); } }

@@ -20,6 +20,7 @@
         back: '<path class="tail" d="M34 34q-20 4-17 28q8-13 19-17z" fill="#5A3825"/>',
         hat: '<path d="M31 41a21 21 0 0 1 42-3q-10-7-23-4q-9 2-19 7z" fill="#5A3825"/><path d="M33 33q19-10 39 0" stroke="#FF2D55" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="36" cy="32" r="4" fill="#FFD60A"/>',
         chest: '<circle cx="51" cy="74" r="4" fill="#FFD60A"/>' } },
+    { id: "thai", name: "นักรบไทยน้อย", tag: "กล้าหาญ ใจสู้", c: null },
   ];
 
   function heroSVG(h) {
@@ -192,12 +193,18 @@
         hpBar.style.display = S.maxHp > 1 ? "" : "none";
         hpBar.firstChild.style.width = (S.hp / S.maxHp) * 100 + "%";
       }
+      const ART = window.HERO_ART && window.HERO_ART.monSVG ? window.HERO_ART : null;
+      const setMonPose = (p) => monEl.querySelectorAll(".mpose").forEach((i) => { i.style.display = i.classList.contains("mp-" + p) ? "" : "none"; });
       function spawnMonster() {
         const boss = isBoss();
         S.maxHp = S.hp = boss ? bossHp : 1;
         monEl.getAnimations().forEach((a) => a.cancel());
-        monEl.className = "g-mon" + (boss ? " boss" : "");
-        monEl.innerHTML = boss ? BOSS : MONSTERS[S.stage % MONSTERS.length](M_COLORS[(S.stage * 3) % M_COLORS.length]);
+        monEl.className = "g-mon" + (boss ? " boss" : "") + (ART ? " art" : "");
+        if (ART) {
+          const key = boss ? "boss" : ART.monKeys[S.stage % ART.monKeys.length];
+          monEl.innerHTML = ART.monSVG(key);
+          monEl.style.aspectRatio = ART.MON[key].w + " / " + ART.MON[key].h;
+        } else monEl.innerHTML = boss ? BOSS : MONSTERS[S.stage % MONSTERS.length](M_COLORS[(S.stage * 3) % M_COLORS.length]);
         stage.classList.toggle("boss", boss);
         renderHud();
       }
@@ -238,13 +245,13 @@
         else { setPose("slash"); await wait(110); }
         SFX.hit(); buzz(30);
         S.hp--; renderHud();
-        monEl.classList.add("hurt");
+        monEl.classList.add("hurt"); setMonPose("hurt");
         popText(S.hp > 0 ? "โดนแล้ว!" : "ฉับ!", "hit", monEl);
         anim(monEl, [{ transform: "translateX(0)" }, { transform: "translateX(18px)" }, { transform: "translateX(0)" }], 260);
         await wait(200);
         if (arm) anim(arm, [{ transform: "rotate(115deg)" }, { transform: "rotate(0deg)" }], 220);
         await anim(heroEl, [{ transform: `translate(${dx}px,-8%)` }, { transform: `translate(${dx * .5}px,-40%)`, offset: .5 }, { transform: "translate(0,0)" }], { duration: 400, easing: "ease-in-out" });
-        monEl.classList.remove("hurt");
+        monEl.classList.remove("hurt"); if (S.hp > 0) setMonPose("idle");
         heroEl.getAnimations().forEach((a) => a.cancel()); if (arm) arm.getAnimations().forEach((a) => a.cancel());
         setPose("idle");
         if (S.hp <= 0) {
@@ -258,7 +265,7 @@
       async function bite() {
         stage.classList.remove("idle");
         const dx = -(gap() + monEl.offsetWidth * .3);
-        monEl.classList.add("biting");
+        monEl.classList.add("biting"); setMonPose("bite");
         await anim(monEl, [{ transform: "translate(0,0)" }, { transform: `translate(${dx * .5}px,-25%)`, offset: .5 }, { transform: `translate(${dx}px,0)` }], { duration: 380, easing: "ease-in" });
         SFX.bite(); buzz([60, 40, 90]);
         stage.classList.add("shake"); heroEl.classList.add("ouch"); setPose("hurt");
@@ -268,7 +275,7 @@
         await wait(380);
         stage.classList.remove("shake");
         await anim(monEl, [{ transform: `translate(${dx}px,0)` }, { transform: "translate(0,0)" }], { duration: 380, easing: "ease-out" });
-        monEl.classList.remove("biting"); heroEl.classList.remove("ouch"); setPose("idle");
+        monEl.classList.remove("biting"); heroEl.classList.remove("ouch"); setPose("idle"); setMonPose("idle");
         monEl.getAnimations().forEach((a) => a.cancel());
       }
 
