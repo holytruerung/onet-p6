@@ -115,6 +115,7 @@
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const anim = (node, frames, opts) => node.animate(frames, typeof opts === "number" ? { duration: opts, easing: "ease-in-out", fill: "forwards" } : { fill: "forwards", ...opts }).finished;
   const HEART = '<svg viewBox="0 0 24 22"><path d="M12 21S1 14 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 7-11 14-11 14z"/></svg>';
+  const WALK_CYCLE = ["idle", "walk1", "walk2"]; // ท่า 1 → 2 → 3 วนไปเรื่อย ๆ ตอนเดิน
   const SCORABLE = (q) => (q.type === "mc" && Array.isArray(q.choices)) || q.type === "numeric" || (q.type === "tf_multi" && Array.isArray(q.statements));
 
   /* ---------------- เกม ---------------- */
@@ -285,7 +286,7 @@
             S.offset = from + dist * e; scroll(S.offset);
             monEl.style.transform = `translateX(${dist * (1 - e)}px)`;
             if (now - lastStep > 260) { SFX.step(); lastStep = now; }
-            setPose(Math.floor((now - t0) / 170) % 2 ? "walk2" : "walk1");
+            setPose(WALK_CYCLE[Math.floor((now - t0) / 140) % WALK_CYCLE.length]);
             k < 1 ? requestAnimationFrame(tick) : done();
           };
           requestAnimationFrame(tick);
