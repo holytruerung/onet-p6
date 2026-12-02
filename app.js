@@ -106,7 +106,7 @@
 
   // ---------- screens ----------
   // ---------- ปุ่มเข้าหน้าครู (รหัสเก็บเป็นค่าแฮช ไม่เก็บตัวเลขจริง) ----------
-  const ADMIN_URL = "https://script.google.com/macros/s/AKfycbzdCuxfZQ71k1qxZh-iK1FwB7yxpIa1EiD7Cp-dU8ny3DjnumGsoohKCQL0ckomMiEPKA/exec";
+  const ADMIN_URL = "admin/";
   const ADMIN_PIN_SHA256 = "3ea87a56da3844b420ec2925ae922bc731ec16a4fc44dcbeafdad49b0e61d39c";
   async function sha256(s) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -126,7 +126,7 @@
       if (!v) return;
       if ((await sha256(v)) === ADMIN_PIN_SHA256) {
         close();
-        window.open(ADMIN_URL, "_blank", "noopener");
+        location.href = ADMIN_URL;
       } else {
         msg.textContent = "รหัสไม่ถูกต้อง";
         input.value = "";

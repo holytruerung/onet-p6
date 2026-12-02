@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>หน้าครู · คลังข้อสอบ O-NET ป.6</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F2F7;--card:#fff;--ink:#1C1C1E;--ink2:#3C3C43;--mute:rgba(60,60,67,.6);--sep:rgba(60,60,67,.16);--fill:rgba(120,120,128,.12);--blue:#007AFF;--green:#34C759;--red:#FF3B30;--r:14px;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans Thai","Leelawadee UI","Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.top{position:sticky;top:0;z-index:5;background:rgba(242,242,247,.85);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:.5px solid var(--sep)}
+.top-in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px}.brand small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.who{margin-left:auto;font-size:14px;color:var(--mute);text-align:right}.who a{color:var(--blue);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 80px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px;overflow:auto}
+.seg button{flex:1;white-space:nowrap;padding:8px 12px;border-radius:8px;font-weight:500}
+.seg button.on{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bar input,.bar select{background:#fff;border:1px solid var(--sep);border-radius:10px;padding:8px 12px;min-height:40px}
+.bar input{flex:1;min-width:180px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;white-space:nowrap}
+.btn.tint{background:rgba(0,122,255,.12);color:var(--blue)}.btn.gray{background:var(--fill);color:var(--ink)}.btn.red{background:rgba(255,59,48,.12);color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:4px 2px 10px}.sum b{color:var(--ink)}
+.list{display:grid;gap:8px}
+.item{background:var(--card);border-radius:var(--r);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.item .body{flex:1;min-width:0;cursor:pointer}
+.item .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:2px}
+.tag{padding:1px 8px;border-radius:99px;font-weight:600;background:var(--fill);color:var(--ink2)}.tag.y{background:rgba(255,149,0,.14);color:#B25E00}.tag.i{background:rgba(0,122,255,.1);color:#0060CC}.tag.new{background:rgba(52,199,89,.15);color:#1E7E3A}
+.item .txt{font-size:15px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .upd{font-size:12px;color:var(--mute);margin-top:2px}
+.sw{position:relative;display:inline-block;width:51px;height:31px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#E5E5EA;border-radius:99px;transition:.2s;cursor:pointer}.sw span:before{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+.sw input:checked+span{background:var(--green)}.sw input:checked+span:before{transform:translateX(20px)}
+.swl{font-size:11px;color:var(--mute);text-align:center;margin-top:2px}
+.empty{text-align:center;color:var(--mute);padding:40px}
+/* editor */
+.ed{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ed.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:1100px;height:96vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .25s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sh-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:.5px solid var(--sep)}
+.sh-head h2{margin:0;font-size:17px;flex:1;text-align:center}
+.sh-body{flex:1;overflow:auto;display:grid;grid-template-columns:1fr;gap:16px;padding:16px}
+@media(min-width:900px){.sh-body{grid-template-columns:1.15fr .85fr}}
+.card{background:#fff;border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+.in,textarea.in,select.in{width:100%;background:var(--bg);border:1px solid transparent;border-radius:10px;padding:9px 12px}
+.in:focus{outline:none;border-color:var(--blue);background:#fff}
+textarea.in{min-height:90px;resize:vertical;line-height:1.6}
+.tools{display:flex;gap:6px;margin:6px 0 0}.tools button{padding:4px 10px;border-radius:8px;background:var(--fill);font-size:13px}
+.ch{display:flex;gap:8px;align-items:center;margin:6px 0}.ch .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-weight:600;flex:none}
+.ch.ok .n{background:var(--green);color:#fff}.ch input[type=text]{flex:1}
+.ch .pick{font-size:13px;padding:6px 10px;border-radius:8px;background:var(--fill);white-space:nowrap}.ch.ok .pick{background:rgba(52,199,89,.15);color:#1E7E3A;font-weight:600}
+.imgs{display:flex;gap:10px;flex-wrap:wrap}
+.im{position:relative;width:140px;height:105px;border-radius:10px;overflow:hidden;background:var(--fill)}
+.im img{width:100%;height:100%;object-fit:contain;background:#fff}.im button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-weight:700}
+.drop{width:140px;height:105px;border:2px dashed rgba(0,122,255,.4);border-radius:10px;display:grid;place-items:center;text-align:center;color:var(--blue);font-size:13px;cursor:pointer;padding:6px}
+.drop.hover{background:rgba(0,122,255,.08)}
+.hint{font-size:12px;color:var(--mute);margin-top:6px}
+.pv{background:#fff;border-radius:18px;padding:18px;position:sticky;top:0}
+.pv .q{font-size:17px;line-height:1.7;white-space:pre-line}.pv img{max-width:100%;border-radius:8px;margin:8px 0}
+.pv .c{background:var(--bg);border-radius:12px;padding:10px 12px;margin:6px 0;border:2px solid transparent}.pv .c.ok{border-color:var(--green);background:rgba(52,199,89,.1)}
+.pv .ex{background:rgba(52,199,89,.1);border-radius:12px;padding:10px 12px;margin-top:10px;white-space:pre-line;font-size:15px}
+.pv table{border-collapse:collapse;margin:8px 0}.pv td,.pv th{border:1px solid var(--sep);padding:3px 8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:10px 18px;border-radius:99px;z-index:50;font-size:15px}
+.toast.err{background:#D70015}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:40;font-size:17px;color:var(--mute);text-align:center;padding:20px}
+.spin{width:34px;height:34px;border:3px solid var(--fill);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 12px}@keyframes sp{to{transform:rotate(360deg)}}
+.login{max-width:360px;text-align:center}.login h1{font-size:20px;margin:12px 0 2px;color:var(--ink)}.login p{margin:0 0 18px}
+.login-icon{width:60px;height:60px;margin:0 auto;border-radius:18px;display:grid;place-items:center;background:linear-gradient(150deg,#0A84FF,#5E5CE6)}
+#gbtn{display:flex;justify-content:center;min-height:44px}.lmsg{min-height:22px;margin-top:10px;color:#D70015;font-size:14px;font-weight:600}
+.lnote{font-size:13px;margin-top:8px!important}.lback{display:inline-block;margin-top:10px;color:var(--blue);text-decoration:none;font-size:14px}
+.signout{margin-left:8px;color:var(--blue);font-size:13px;text-decoration:underline;cursor:pointer;background:none;border:0}
+.tf{display:flex;gap:8px;align-items:center;margin:6px 0}.tf input{flex:1}.tf select{width:110px}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div class="login">
+  <div class="login-icon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2"/></svg></div>
+  <h1>หน้าครู · คลังข้อสอบ O-NET ป.6</h1>
+  <p>โรงเรียนบ้านโนนสว่างท่ากระบือ</p>
+  <div id="gbtn"></div>
+  <div id="lmsg" class="lmsg"></div>
+  <p class="lnote">เข้าได้เฉพาะ Gmail ที่ผู้ดูแลเพิ่มไว้ในรายชื่อครู</p>
+  <a href="../" class="lback">← กลับหน้านักเรียน</a>
+</div></div>
+
+<header class="top"><div class="top-in">
+  <div class="brand">หน้าครู · คลังข้อสอบ O-NET ป.6<small>โรงเรียนบ้านโนนสว่างท่ากระบือ</small></div>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="seg" id="subjects"></div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="ค้นหาคำในโจทย์ หรือเลขข้อ…">
+    <select id="fy"><option value="">ทุกปี</option></select>
+    <select id="fi"><option value="">ทุกตัวชี้วัด</option></select>
+    <select id="fo"><option value="">ทั้งเปิดและปิด</option><option value="1">เปิดให้นักเรียนฝึก</option><option value="0">ปิดอยู่</option></select>
+    <button class="btn" id="add">＋ เพิ่มข้อสอบใหม่</button>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="list" id="list"></div>
+</main>
+
+<div class="ed" id="ed"><div class="sheet">
+  <div class="sh-head">
+    <button class="btn gray" id="cancel">ยกเลิก</button>
+    <h2 id="edTitle">แก้ไขข้อสอบ</h2>
+    <button class="btn" id="save">บันทึก</button>
+  </div>
+  <div class="sh-body">
+    <div>
+      <div class="card"><h3>1. ข้อมูลข้อสอบ</h3>
+        <div class="row">
+          <div><label class="f">ปีการศึกษา</label><input class="in" id="e_year" type="number" placeholder="เช่น 2568"></div>
+          <div><label class="f">ข้อที่</label><input class="in" id="e_no" type="text" placeholder="เช่น 12"></div>
+          <div><label class="f">ชนิดข้อสอบ</label><select class="in" id="e_type">
+            <option value="mc">ปรนัย 4 ตัวเลือก</option><option value="numeric">ตอบเป็นตัวเลข</option>
+            <option value="tf_multi">ใช่ / ไม่ใช่ (หลายข้อย่อย)</option><option value="order">เรียงคำ</option><option value="essay">อัตนัย (ไม่ตรวจคะแนน)</option></select></div>
+        </div>
+        <label class="f">ตัวชี้วัด</label><select class="in" id="e_ind"></select>
+        <label class="f">ตัวชี้วัดรอง (ไม่บังคับ คั่นด้วย ,)</label><input class="in" id="e_ind2" type="text">
+      </div>
+
+      <div class="card"><h3>2. โจทย์</h3>
+        <details id="pwrap"><summary style="cursor:pointer;color:var(--blue);font-size:14px">บทอ่าน / ข้อความประกอบ (ถ้ามี)</summary>
+          <textarea class="in" id="e_passage" placeholder="ข้อความที่นักเรียนต้องอ่านก่อนตอบ"></textarea></details>
+        <label class="f">โจทย์</label>
+        <textarea class="in" id="e_text" placeholder="พิมพ์โจทย์ที่นี่"></textarea>
+        <div class="tools"><button data-wrap="u"><u>ขีดเส้นใต้</u></button><button data-wrap="b"><b>ตัวหนา</b></button></div>
+        <div class="hint">เลือกคำในโจทย์แล้วกดปุ่ม เพื่อขีดเส้นใต้หรือทำตัวหนา</div>
+      </div>
+
+      <div class="card"><h3>3. รูปประกอบ</h3>
+        <div class="imgs" id="imgs"></div>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+        <div class="hint">กดช่อง "เพิ่มรูป" เพื่อเลือกไฟล์ ลากรูปมาวาง หรือกด Ctrl+V วางรูปที่คัดลอกไว้ — ระบบย่อรูปให้อัตโนมัติ</div>
+      </div>
+
+      <div class="card"><h3>4. คำตอบ</h3><div id="ans"></div></div>
+
+      <div class="card"><h3>5. คำอธิบายเฉลย</h3>
+        <textarea class="in" id="e_exp" placeholder="อธิบายวิธีคิด ให้นักเรียนเข้าใจว่าทำไมจึงตอบข้อนี้"></textarea>
+        <label class="f">หมายเหตุเฉลย (ไม่บังคับ)</label><input class="in" id="e_note" type="text">
+      </div>
+
+      <div class="card" style="display:flex;align-items:center;gap:12px">
+        <label class="sw"><input type="checkbox" id="e_open"><span></span></label>
+        <div><b>เปิดให้นักเรียนฝึก</b><div class="hint" style="margin:0">ปิดไว้ = นักเรียนมองไม่เห็นข้อนี้</div></div>
+        <button class="btn red" id="del" style="margin-left:auto">ลบข้อนี้</button>
+      </div>
+      <div class="hint" id="e_upd"></div>
+    </div>
+    <div><div class="pv"><h3 style="margin:0 0 8px;font-size:14px;color:var(--mute)">ตัวอย่างที่นักเรียนจะเห็น</h3><div id="pv"></div></div></div>
+  </div>
+</div></div>
+
+<script>
+var S = { me:null, inds:[], qs:[], subj:'', site:'', cur:null, imgs:[] };
+var TH = {thai:'ภาษาไทย',math:'คณิตศาสตร์',science:'วิทยาศาสตร์',technology:'เทคโนโลยี',english:'ภาษาอังกฤษ'};
+var TYPE = {mc:'ปรนัย',numeric:'ตัวเลข',tf_multi:'ใช่/ไม่ใช่',order:'เรียงคำ',essay:'อัตนัย'};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function safe(s){return esc(s).replace(/&lt;(\/?)(u|b|br|table|tr|td|th)&gt;/g,'<$1$2>').replace(/&lt;(t[hd]) (colspan|rowspan)=&quot;(\d+)&quot;&gt;/g,'<$1 $2="$3">')}
+var API_URL='https://script.google.com/macros/s/AKfycbzlcHQZup5f79wzBBp7Yh9XouyRyxKXojVz3WHmHW-c0NXsArUgZabDI0PtKUnKL24V/exec',CLIENT_ID='536295376638-i737unh7gasbp4975kged0lonha0pnb0.apps.googleusercontent.com',TOKEN=sessionStorage.getItem('onet_tok')||'';
+function api(action,payload){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN,action:action,payload:payload||{}})}).then(function(r){return r.json()}).then(function(d){if(!d.ok){if(/เข้าสู่ระบบ/.test(d.error))signOut(d.error);throw d.error}return d.data},function(e){throw typeof e==='string'?e:'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'})}
+function run(fn){var a=[].slice.call(arguments,1);
+  if(fn==='bootstrap')return api('bootstrap');
+  if(fn==='setOpen')return api('setOpen',{ids:a[0],open:a[1]});
+  if(fn==='uploadImage')return api('upload',{dataUrl:a[0],filename:a[1]});
+  if(fn==='saveQuestion')return api('save',a[0]);
+  if(fn==='deleteQuestion')return api('delete',{id:a[0]});
+  return Promise.reject('ไม่รู้จักคำสั่ง '+fn)}
+function signOut(msg){TOKEN='';sessionStorage.removeItem('onet_tok');try{google.accounts.id.disableAutoSelect()}catch(e){}location.hash='';if(msg)sessionStorage.setItem('onet_msg',msg);location.reload()}
+function onCredential(r){TOKEN=r.credential;sessionStorage.setItem('onet_tok',TOKEN);$('lmsg').textContent='';start()}
+function initLogin(){var m=sessionStorage.getItem('onet_msg');if(m){$('lmsg').textContent=m;sessionStorage.removeItem('onet_msg')}
+  if(!CLIENT_ID){$('lmsg').textContent='ยังไม่ได้ตั้งค่าการเข้าสู่ระบบ';return}
+  if(!window.google||!google.accounts){return setTimeout(initLogin,200)}
+  google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCredential,auto_select:true,ux_mode:'popup'});
+  google.accounts.id.renderButton($('gbtn'),{theme:'filled_blue',size:'large',shape:'pill',text:'signin_with',locale:'th'});
+  if(TOKEN)start();else google.accounts.id.prompt()}
+window.addEventListener('load',initLogin);
+function toast(m,err){var t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},err?5000:2200)}
+
+function start(){$('gbtn').style.display='none';$('lmsg').innerHTML='<div class="spin"></div>กำลังโหลดข้อสอบ…';run('bootstrap').then(function(d){
+  S.me=d.me;S.inds=d.indicators;S.qs=d.questions;S.site='https://ntbschool.github.io/onet/';S.subj=d.me.subjects[0];
+  $('who').innerHTML=esc(d.me.name)+' · '+esc(d.me.email)+' <button class="signout" onclick="signOut()">ออกจากระบบ</button><br><a href="'+esc(S.site)+'">เปิดหน้านักเรียน ↗</a>';
+  $('loading').remove();renderSubjects();renderFilters();renderList();
+}).catch(function(e){$('gbtn').style.display='';$('lmsg').textContent=e})}
+
+function renderSubjects(){
+  $('subjects').innerHTML=S.me.subjects.map(function(s){return '<button data-s="'+s+'" class="'+(s===S.subj?'on':'')+'">'+TH[s]+'</button>'}).join('');
+  [].forEach.call($('subjects').children,function(b){b.onclick=function(){S.subj=b.dataset.s;renderSubjects();renderFilters();renderList()}});
+}
+function subjQs(){return S.qs.filter(function(q){return q.subject===S.subj})}
+function renderFilters(){
+  var qs=subjQs(),years={};qs.forEach(function(q){years[q.year]=1});
+  $('fy').innerHTML='<option value="">ทุกปี</option>'+Object.keys(years).sort().map(function(y){return '<option>'+y+'</option>'}).join('');
+  var codes={};qs.forEach(function(q){codes[q.indicator]=1});
+  $('fi').innerHTML='<option value="">ทุกตัวชี้วัด</option>'+S.inds.filter(function(i){return i.subject===S.subj&&codes[i.code]}).map(function(i){return '<option value="'+esc(i.code)+'">'+esc(i.code)+' '+esc(String(i.text).slice(0,40))+'</option>'}).join('');
+}
+['q','fy','fi','fo'].forEach(function(id){$(id).addEventListener('input',renderList)});
+function filtered(){
+  var t=$('q').value.trim(),y=$('fy').value,i=$('fi').value,o=$('fo').value;
+  return subjQs().filter(function(q){
+    if(y&&String(q.year)!==y)return false; if(i&&q.indicator!==i)return false;
+    if(o==='1'&&q.open!==true)return false; if(o==='0'&&q.open===true)return false;
+    if(t){var hay=(q.text+' '+q.passage+' '+q.no+' '+q.year+' '+q.choice1+' '+q.choice2+' '+q.choice3+' '+q.choice4).toLowerCase();if(hay.indexOf(t.toLowerCase())<0)return false}
+    return true}).sort(function(a,b){return String(a.year).localeCompare(String(b.year))||Number(a.sort)-Number(b.sort)});
+}
+function strip(s){return String(s||'').replace(/<[^>]+>/g,' ').replace(/\[รูป\]/g,'(รูป)')}
+function renderList(){
+  var list=filtered(),open=list.filter(function(q){return q.open===true}).length;
+  $('sum').innerHTML='แสดง <b>'+list.length+'</b> ข้อ · เปิดให้ฝึก <b>'+open+'</b> ข้อ'+(list.length?' &nbsp;<button class="btn tint" id="allon">เปิดทั้งหมดที่แสดง</button><button class="btn gray" id="alloff">ปิดทั้งหมดที่แสดง</button>':'');
+  if(list.length){$('allon').onclick=function(){bulk(list,true)};$('alloff').onclick=function(){bulk(list,false)}}
+  $('list').innerHTML=list.length?list.map(function(q){
+    var isNew=String(q.id).indexOf('new-')===0;
+    return '<div class="item" data-id="'+esc(q.id)+'"><div><label class="sw"><input type="checkbox" '+(q.open===true?'checked':'')+'><span></span></label><div class="swl">'+(q.open===true?'เปิด':'ปิด')+'</div></div>'+
+    '<div class="body"><div class="meta">'+(isNew?'<span class="tag new">ครูเพิ่ม</span>':'<span class="tag y">O-NET '+esc(q.year)+' ข้อ '+esc(q.no)+'</span>')+'<span class="tag i">'+esc(q.indicator)+'</span><span class="tag">'+TYPE[q.type]+'</span>'+(q.images?'<span class="tag">มีรูป</span>':'')+'</div>'+
+    '<div class="txt">'+esc(strip(q.text)||'(ยังไม่มีโจทย์)')+'</div>'+(q.updated_at?'<div class="upd">แก้ล่าสุด '+esc(q.updated_at)+' โดย '+esc(q.updated_by)+'</div>':'')+'</div></div>'}).join(''):'<div class="empty">ไม่พบข้อสอบตามที่ค้นหา</div>';
+  [].forEach.call($('list').querySelectorAll('.item'),function(el){
+    var q=S.qs.find(function(x){return x.id===el.dataset.id});
+    el.querySelector('.body').onclick=function(){openEditor(q)};
+    el.querySelector('input').onchange=function(e){var v=e.target.checked;run('setOpen',[q.id],v).then(function(){q.open=v;renderList();toast(v?'เปิดให้นักเรียนฝึกแล้ว':'ปิดแล้ว')}).catch(function(m){e.target.checked=!v;toast(m,1)})};
+  });
+}
+function bulk(list,v){
+  if(!confirm((v?'เปิด':'ปิด')+' '+list.length+' ข้อที่แสดงอยู่ ใช่ไหม?'))return;
+  run('setOpen',list.map(function(q){return q.id}),v).then(function(n){list.forEach(function(q){q.open=v});renderList();toast((v?'เปิด':'ปิด')+'แล้ว '+n+' ข้อ')}).catch(function(m){toast(m,1)});
+}
+
+/* ---------- editor ---------- */
+$('add').onclick=function(){openEditor({id:'',subject:S.subj,year:new Date().getFullYear()+543,no:'',type:'mc',indicator:'',indicator_other:'',passage:'',text:'',choice1:'',choice2:'',choice3:'',choice4:'',statements:'',words:'',answer:'',answer_note:'',explanation:'',images:'',open:false})};
+$('cancel').onclick=function(){if(dirty()&&!confirm('ยังไม่ได้บันทึก ออกจากหน้านี้ใช่ไหม?'))return;$('ed').classList.remove('on')};
+var snap='';
+function formState(){return JSON.stringify(collect())}
+function dirty(){return S.cur&&formState()!==snap}
+function openEditor(q){
+  S.cur=q;S.imgs=String(q.images||'').split('\n').filter(String);
+  $('edTitle').textContent=q.id?(String(q.id).indexOf('new-')===0?'แก้ไขข้อที่ครูเพิ่ม':'แก้ไข O-NET '+q.year+' ข้อ '+q.no):'เพิ่มข้อสอบใหม่ — '+TH[q.subject];
+  $('e_year').value=q.year;$('e_no').value=q.no;$('e_type').value=q.type;
+  $('e_ind').innerHTML='<option value="">— เลือกตัวชี้วัด —</option>'+S.inds.filter(function(i){return i.subject===q.subject}).map(function(i){return '<option value="'+esc(i.code)+'"'+(i.code===q.indicator?' selected':'')+'>'+esc(i.code)+' — '+esc(i.text)+'</option>'}).join('');
+  $('e_ind2').value=q.indicator_other||'';$('e_passage').value=q.passage||'';$('pwrap').open=!!q.passage;
+  $('e_text').value=q.text||'';$('e_exp').value=q.explanation||'';$('e_note').value=q.answer_note||'';$('e_open').checked=q.open===true;
+  $('del').style.display=String(q.id).indexOf('new-')===0?'':'none';
+  $('e_upd').textContent=q.updated_at?'แก้ล่าสุด '+q.updated_at+' โดย '+q.updated_by:'';
+  renderAnswer(q);renderImgs();$('ed').classList.add('on');snap=formState();preview();
+}
+$('e_type').onchange=function(){var q=Object.assign({},S.cur,collect());renderAnswer(q);preview()};
+function renderAnswer(q){
+  var t=$('e_type').value,a=String(q.answer||''),h='';
+  if(t==='mc'){var ok=a.split(',').map(Number);
+    h=[1,2,3,4].map(function(i){return '<div class="ch'+(ok.indexOf(i)>=0?' ok':'')+'" data-i="'+i+'"><span class="n">'+i+'</span><input class="in" type="text" id="c'+i+'" value="'+esc(q['choice'+i])+'" placeholder="ตัวเลือกที่ '+i+'"><button class="pick" type="button">'+(ok.indexOf(i)>=0?'✓ ข้อถูก':'ตั้งเป็นข้อถูก')+'</button></div>'}).join('')+'<div class="hint">กด "ตั้งเป็นข้อถูก" ที่ตัวเลือกที่ถูกต้อง (เลือกได้มากกว่า 1 ข้อ ถ้า สทศ. ให้ถูกหลายข้อ)</div>';
+  }else if(t==='numeric'){h='<label class="f">คำตอบที่ถูก (ตัวเลข)</label><input class="in" id="a_num" type="text" inputmode="decimal" value="'+esc(a)+'" placeholder="เช่น 679">';
+  }else if(t==='tf_multi'){var st=String(q.statements||'').split('\n').filter(String),an=a.split(',');if(!st.length)st=['','',''];
+    h='<div id="tfrows">'+st.map(function(s,i){return tfRow(s,an[i])}).join('')+'</div><button class="btn tint" type="button" id="tfadd">＋ เพิ่มข้อย่อย</button>';
+  }else if(t==='order'){h='<label class="f">คำที่ให้เรียง (บรรทัดละ 1 คำ ตามลำดับเลขที่กำหนด)</label><textarea class="in" id="a_words">'+esc(q.words)+'</textarea><label class="f">ลำดับที่ถูก (เลขของคำ คั่นด้วย , เช่น 10,8,6,2)</label><input class="in" id="a_order" type="text" value="'+esc(a)+'">';
+  }else{h='<div class="hint">ข้ออัตนัยไม่ตรวจคะแนน นักเรียนเขียนตอบแล้วดูแนวคำตอบในช่องคำอธิบายเฉลย</div>'}
+  $('ans').innerHTML=h;
+  [].forEach.call($('ans').querySelectorAll('.ch .pick'),function(b){b.onclick=function(){var r=b.parentNode;r.classList.toggle('ok');b.textContent=r.classList.contains('ok')?'✓ ข้อถูก':'ตั้งเป็นข้อถูก';preview()}});
+  if($('tfadd'))$('tfadd').onclick=function(){$('tfrows').insertAdjacentHTML('beforeend',tfRow('',''));preview()};
+}
+function tfRow(s,a){return '<div class="tf"><input class="in" type="text" value="'+esc(s)+'" placeholder="ข้อความ เช่น 19.1 …"><select class="in"><option'+(String(a).trim()==='ใช่'?' selected':'')+'>ใช่</option><option'+(String(a).trim()==='ไม่ใช่'?' selected':'')+'>ไม่ใช่</option></select></div>'}
+function collect(){
+  var t=$('e_type').value,o={type:t,year:$('e_year').value,no:$('e_no').value.trim(),indicator:$('e_ind').value,indicator_other:$('e_ind2').value.trim(),
+    passage:$('e_passage').value,text:$('e_text').value,explanation:$('e_exp').value,answer_note:$('e_note').value,open:$('e_open').checked,images:S.imgs.join('\n'),
+    choice1:'',choice2:'',choice3:'',choice4:'',statements:'',words:'',answer:''};
+  if(t==='mc'){[1,2,3,4].forEach(function(i){var el=$('c'+i);o['choice'+i]=el?el.value:''});o.answer=[].map.call($('ans').querySelectorAll('.ch.ok'),function(r){return r.dataset.i}).join(',')}
+  else if(t==='numeric'){o.answer=$('a_num')?$('a_num').value.trim():''}
+  else if(t==='tf_multi'){var rows=[].slice.call($('ans').querySelectorAll('.tf')).filter(function(r){return r.querySelector('input').value.trim()});o.statements=rows.map(function(r){return r.querySelector('input').value.trim()}).join('\n');o.answer=rows.map(function(r){return r.querySelector('select').value}).join(',')}
+  else if(t==='order'){o.words=$('a_words')?$('a_words').value:'';o.answer=$('a_order')?$('a_order').value.replace(/\s/g,''):''}
+  return o;
+}
+document.querySelector('.sh-body').addEventListener('input',preview);
+function preview(){
+  if(!S.cur)return;var o=collect(),h='';
+  if(o.passage)h+='<div class="c" style="white-space:pre-line">'+safe(o.passage)+'</div>';
+  h+='<div class="q">'+safe(o.text.replace(/\[รูป\]/g,''))+'</div>';
+  S.imgs.forEach(function(u){h+='<img src="'+esc(u)+'">'});
+  if(o.type==='mc'){var ok=o.answer.split(',');[1,2,3,4].forEach(function(i){if(o['choice'+i])h+='<div class="c'+(ok.indexOf(String(i))>=0?' ok':'')+'">'+i+') '+safe(o['choice'+i])+'</div>'})}
+  else if(o.type==='numeric')h+='<div class="c ok">คำตอบ: '+esc(o.answer||'—')+'</div>';
+  else if(o.type==='tf_multi'){var an=o.answer.split(',');o.statements.split('\n').forEach(function(s,i){if(s)h+='<div class="c">'+esc(s)+' → <b>'+esc(an[i])+'</b></div>'})}
+  else if(o.type==='order')h+='<div class="c">'+esc(o.words.split('\n').filter(String).map(function(w,i){return '('+(i+1)+') '+w}).join('  '))+'<br>ลำดับถูก: '+esc(o.answer)+'</div>';
+  if(o.explanation)h+='<div class="ex"><b>คำอธิบาย</b>\n'+safe(o.explanation)+'</div>';
+  $('pv').innerHTML=h;
+}
+[].forEach.call(document.querySelectorAll('[data-wrap]'),function(b){b.onclick=function(){var ta=$('e_text'),s=ta.selectionStart,e=ta.selectionEnd,w=b.dataset.wrap;if(s===e){toast('เลือกคำในโจทย์ก่อน');return}
+  ta.value=ta.value.slice(0,s)+'<'+w+'>'+ta.value.slice(s,e)+'</'+w+'>'+ta.value.slice(e);preview()}});
+
+/* ---------- images ---------- */
+function renderImgs(){
+  $('imgs').innerHTML=S.imgs.map(function(u,i){return '<div class="im"><img src="'+esc(u)+'"><button data-i="'+i+'" title="ลบรูป">×</button></div>'}).join('')+'<div class="drop" id="drop">＋ เพิ่มรูป<br><small>คลิก / ลาก / วาง</small></div>';
+  [].forEach.call($('imgs').querySelectorAll('.im button'),function(b){b.onclick=function(){if(confirm('เอารูปนี้ออกจากข้อสอบ?')){S.imgs.splice(+b.dataset.i,1);renderImgs();preview()}}});
+  var d=$('drop');d.onclick=function(){$('file').click()};
+  d.ondragover=function(e){e.preventDefault();d.classList.add('hover')};d.ondragleave=function(){d.classList.remove('hover')};
+  d.ondrop=function(e){e.preventDefault();d.classList.remove('hover');addFiles(e.dataTransfer.files)};
+}
+$('file').onchange=function(e){addFiles(e.target.files);e.target.value=''};
+document.addEventListener('paste',function(e){if(!$('ed').classList.contains('on'))return;var f=[].filter.call(e.clipboardData.files||[],function(x){return /^image\//.test(x.type)});if(f.length){e.preventDefault();addFiles(f)}});
+function addFiles(files){[].forEach.call(files,function(f){if(!/^image\//.test(f.type))return toast('ไฟล์ '+f.name+' ไม่ใช่รูปภาพ',1);
+  var d=$('drop');d.innerHTML='<div class="spin" style="width:24px;height:24px"></div>กำลังอัปโหลด…';
+  shrink(f).then(function(url){return run('uploadImage',url,f.name)}).then(function(link){S.imgs.push(link);renderImgs();preview();toast('เพิ่มรูปแล้ว')}).catch(function(m){renderImgs();toast(m,1)})})}
+function shrink(file){return new Promise(function(ok,no){var r=new FileReader();r.onerror=no;r.onload=function(){var img=new Image();img.onload=function(){
+  var max=1600,w=img.width,h=img.height;if(w<=max&&file.size<700*1024)return ok(r.result);
+  var k=Math.min(1,max/w),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};img.onerror=function(){no('เปิดรูปไม่ได้')};img.src=r.result};r.readAsDataURL(file)})}
+
+/* ---------- save / delete ---------- */
+$('save').onclick=function(){
+  var o=collect(),q=S.cur;
+  if(!o.indicator)return toast('กรุณาเลือกตัวชี้วัด',1);
+  if(!o.text.trim()&&!S.imgs.length)return toast('กรุณาใส่โจทย์',1);
+  if(o.type==='mc'&&(!o.answer||[1,2,3,4].some(function(i){return !o['choice'+i].trim()})))return toast('ใส่ตัวเลือกให้ครบ 4 ข้อ และเลือกข้อที่ถูก',1);
+  if(o.type==='numeric'&&isNaN(parseFloat(o.answer)))return toast('ใส่คำตอบเป็นตัวเลข',1);
+  if(o.type==='tf_multi'&&!o.statements)return toast('ใส่ข้อย่อยอย่างน้อย 1 ข้อ',1);
+  o.id=q.id;o.subject=q.subject;if(q.id)o._loaded_at=String(q.updated_at||'');
+  $('save').disabled=true;$('save').textContent='กำลังบันทึก…';
+  run('saveQuestion',o).then(function(saved){
+    var i=S.qs.findIndex(function(x){return x.id===saved.id});if(i>=0)S.qs[i]=saved;else S.qs.push(saved);
+    S.cur=null;$('ed').classList.remove('on');renderFilters();renderList();toast('บันทึกแล้ว ✓');
+  }).catch(function(m){toast(m,1)}).then(function(){$('save').disabled=false;$('save').textContent='บันทึก'});
+};
+$('del').onclick=function(){var q=S.cur;if(!confirm('ลบข้อนี้ถาวร ใช่ไหม?'))return;
+  run('deleteQuestion',q.id).then(function(){S.qs=S.qs.filter(function(x){return x.id!==q.id});S.cur=null;$('ed').classList.remove('on');renderList();toast('ลบแล้ว')}).catch(function(m){toast(m,1)})};
+window.addEventListener('beforeunload',function(e){if($('ed').classList.contains('on')&&dirty()){e.preventDefault();e.returnValue=''}});
+</script>
+</body>
+</html>
