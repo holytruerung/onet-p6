@@ -32,7 +32,17 @@ window.HERO_ART = (() => {
   const img = (id, [n, x, y, w, h, flip]) =>
     `<image href="img/hero/${id}_${n}.png?v=2" x="${x}" y="${y}" width="${w}" height="${h}"${flip ? ` transform="matrix(-1 0 0 1 ${2 * x + w} 0)"` : ""}/>`;
   const org = ([x, y]) => ` style="transform-origin:${x}px ${y}px"`;
+  /* ตัวละครแบบรูปท่าทางทั้งตัว (สลับรูปตามจังหวะเกม) · ทุกท่าจัดเท้าและลำตัวตรงกันแล้ว */
+  const POSES = { knight: { w: 240, h: 252, ax: 125, v: 1 } };
+  const POSE_NAMES = ["idle", "walk1", "walk2", "windup", "slash", "hurt"];
+  function posedSVG(id) {
+    const P = POSES[id];
+    return `<svg class="hero-svg posed" viewBox="0 0 ${P.w} ${P.h}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<ellipse cx="${P.ax}" cy="${P.h - 4}" rx="${P.w * .26}" ry="6" fill="rgba(0,0,0,.22)"/>
+<g class="bob" style="transform-origin:${P.ax}px ${P.h}px">${POSE_NAMES.map((n) => `<image class="pose p-${n}" href="img/hero/${id}_p_${n}.png?v=${P.v}" width="${P.w}" height="${P.h}"${n === "idle" ? "" : ' style="display:none"'}/>`).join("")}</g></svg>`;
+  }
   function svg(id) {
+    if (POSES[id]) return posedSVG(id);
     const a = A[id];
     if (!a) return null;
     const armB = `<g class="arm-b"${org(a.o.armB)}>${a.armB.map((p) => img(id, p)).join("")}</g>`;

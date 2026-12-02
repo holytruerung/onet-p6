@@ -167,3 +167,8 @@
 .g-hero-pic { width: 100%; max-width: 110px; height: auto; aspect-ratio: 100 / 130; }
 .g-hero-card b { font-size: 15px; line-height: 1.35; }
 .g-hero-card span { font-size: 12px; }
+
+/* ตัวละครแบบรูปท่าทาง */
+.g-hero.posed { aspect-ratio: 240 / 252; height: 50%; left: 7%; }
+.idle .posed .bob { animation: g-breathe 1.8s ease-in-out infinite; }
+.walking .posed .bob { animation: g-walkbob .17s ease-in-out infinite alternate; }

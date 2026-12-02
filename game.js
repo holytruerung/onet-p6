@@ -166,6 +166,9 @@
       const heroEl = el("div", "g-hero", heroSVG(hero));
       const think = el("div", "g-think", "<i></i><i></i><i></i>");
       heroEl.append(think);
+      const posed = !!heroEl.querySelector(".posed");
+      if (posed) heroEl.classList.add("posed");
+      const setPose = (p) => { if (posed) heroEl.querySelectorAll(".pose").forEach((i) => { i.style.display = i.classList.contains("p-" + p) ? "" : "none"; }); };
       const monEl = el("div", "g-mon");
       const hud = el("div", "g-hud");
       const hearts = el("div", "g-hearts", HEART.repeat(3));
@@ -224,22 +227,25 @@
       async function attack() {
         stage.classList.remove("idle");
         const dx = gap() + heroEl.offsetWidth * .35;
+        setPose("windup");
         SFX.step();
         await anim(heroEl, [{ transform: "translate(0,0)" }, { transform: `translate(${dx * .55}px,-55%)`, offset: .55 }, { transform: `translate(${dx}px,-8%)` }], { duration: 420, easing: "ease-out" });
         const arm = heroEl.querySelector(".arm");
         SFX.slash();
         const slash = el("div", "g-slash"); monEl.append(slash); setTimeout(() => slash.remove(), 400);
-        await anim(arm, [{ transform: "rotate(-30deg)" }, { transform: "rotate(115deg)" }], { duration: 160, easing: "ease-in" });
+        if (arm) await anim(arm, [{ transform: "rotate(-30deg)" }, { transform: "rotate(115deg)" }], { duration: 160, easing: "ease-in" });
+        else { setPose("slash"); await wait(110); }
         SFX.hit(); buzz(30);
         S.hp--; renderHud();
         monEl.classList.add("hurt");
         popText(S.hp > 0 ? "โดนแล้ว!" : "ฉับ!", "hit", monEl);
         anim(monEl, [{ transform: "translateX(0)" }, { transform: "translateX(18px)" }, { transform: "translateX(0)" }], 260);
         await wait(200);
-        anim(arm, [{ transform: "rotate(115deg)" }, { transform: "rotate(0deg)" }], 220);
+        if (arm) anim(arm, [{ transform: "rotate(115deg)" }, { transform: "rotate(0deg)" }], 220);
         await anim(heroEl, [{ transform: `translate(${dx}px,-8%)` }, { transform: `translate(${dx * .5}px,-40%)`, offset: .5 }, { transform: "translate(0,0)" }], { duration: 400, easing: "ease-in-out" });
         monEl.classList.remove("hurt");
-        heroEl.getAnimations().forEach((a) => a.cancel()); arm.getAnimations().forEach((a) => a.cancel());
+        heroEl.getAnimations().forEach((a) => a.cancel()); if (arm) arm.getAnimations().forEach((a) => a.cancel());
+        setPose("idle");
         if (S.hp <= 0) {
           SFX.die(); burst(monEl, isBoss() ? 26 : 14);
           await anim(monEl, [{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: "translate(30px,10%) rotate(25deg) scale(.6)", opacity: 0 }], { duration: 500, easing: "ease-in" });
@@ -254,14 +260,14 @@
         monEl.classList.add("biting");
         await anim(monEl, [{ transform: "translate(0,0)" }, { transform: `translate(${dx * .5}px,-25%)`, offset: .5 }, { transform: `translate(${dx}px,0)` }], { duration: 380, easing: "ease-in" });
         SFX.bite(); buzz([60, 40, 90]);
-        stage.classList.add("shake"); heroEl.classList.add("ouch");
+        stage.classList.add("shake"); heroEl.classList.add("ouch"); setPose("hurt");
         S.hearts--; renderHud();
         const lost = hearts.children[S.hearts]; if (lost) lost.classList.add("breaking");
         popText("โอ๊ย!", "ouch", heroEl);
         await wait(380);
         stage.classList.remove("shake");
         await anim(monEl, [{ transform: `translate(${dx}px,0)` }, { transform: "translate(0,0)" }], { duration: 380, easing: "ease-out" });
-        monEl.classList.remove("biting"); heroEl.classList.remove("ouch");
+        monEl.classList.remove("biting"); heroEl.classList.remove("ouch"); setPose("idle");
         monEl.getAnimations().forEach((a) => a.cancel());
       }
 
@@ -279,11 +285,12 @@
             S.offset = from + dist * e; scroll(S.offset);
             monEl.style.transform = `translateX(${dist * (1 - e)}px)`;
             if (now - lastStep > 260) { SFX.step(); lastStep = now; }
+            setPose(Math.floor((now - t0) / 170) % 2 ? "walk2" : "walk1");
             k < 1 ? requestAnimationFrame(tick) : done();
           };
           requestAnimationFrame(tick);
         });
-        heroEl.classList.remove("walking");
+        heroEl.classList.remove("walking"); setPose("idle");
         monEl.style.transform = "";
         if (isBoss()) {
           SFX.boss(); buzz([100, 60, 100]);
@@ -393,7 +400,8 @@
         stage.classList.remove("idle");
         (win ? SFX.win : SFX.lose)();
         if (win) burst(heroEl, 24);
-        else heroEl.classList.add("down");
+        else { setPose("hurt"); heroEl.classList.add("down"); }
+        if (win) setPose("windup");
         const stars = win ? S.hearts : 0;
         panel.innerHTML = "";
         const box = el("div", "g-end " + (win ? "win" : "lose"), `
