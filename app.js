@@ -211,18 +211,21 @@
     render(
       h("h1", { class: "large-title" }, meta.name),
       h("p", { class: "subtitle" }, `${s.indicators.length} ตัวชี้วัดที่เปิดให้ฝึก`),
-      h("div", { class: "section-header" }, "ตัวชี้วัด"),
-      h("div", { class: "group" }, s.indicators.map((i) => {
+      h("div", { class: "section-header" }, "เลือกตัวชี้วัด"),
+      h("div", { class: "ind-grid" }, s.indicators.map((i) => {
         const run = loadRun(subj, i.code);
         const done = run ? Object.values(run.answers).filter((a) => a.checked).length : 0;
-        return h("button", { class: "row", onclick: () => go(`#/i/${subj}/${enc(i.code)}`) },
-          h("span", { class: "icon", style: `background:${meta.color}` }, meta.glyph),
-          h("span", { class: "row-body" },
-            h("div", { class: "row-title" }, i.code),
-            h("div", { class: "row-sub" }, i.text),
-            h("div", {}, h("span", { class: "pill" }, `${i.count} ข้อ`), i.years.map((y) => h("span", { class: "pill" }, y)))),
-          done ? h("span", { class: "badge" }, `${done}/${run.order.length}`) : null,
-          chevron());
+        const total = run ? run.order.length : i.count;
+        return h("button", { class: "ind-tile", style: `--c:${meta.color}`, onclick: () => go(`#/i/${subj}/${enc(i.code)}`),
+            "aria-label": `${i.text} (${i.code}) ${i.count} ข้อ` },
+          h("span", { class: "ind-top" },
+            h("span", { class: "icon big" }, meta.glyph),
+            done ? h("span", { class: "ind-done" }, `ทำแล้ว ${done}/${total}`) : null),
+          h("span", { class: "ind-name" }, i.text || i.code),
+          h("span", { class: "ind-code" }, i.code),
+          h("span", { class: "ind-foot" },
+            h("span", { class: "ind-count" }, `${i.count} ข้อ`),
+            h("span", { class: "ind-years" }, i.years.length === 1 ? `ปี ${i.years[0]}` : `${i.years.length} ปี (${i.years[0]}–${i.years[i.years.length - 1]})`)));
       })),
       footer(),
     );
