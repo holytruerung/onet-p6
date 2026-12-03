@@ -51,8 +51,9 @@
   const render = (...nodes) => app.replaceChildren(...nodes.flat().filter((n) => n != null && n !== false && n !== 0));
   const go = (hash) => { location.hash = hash; };
 
-  function setNav({ title = "", back = null, backLabel = "กลับ", right = "", always = false }) {
+  function setNav({ title = "", back = null, backLabel = "กลับ", right = "", always = false, compact = false }) {
     navTitle.textContent = title;
+    navbar.classList.toggle("compact", compact);
     navRight.textContent = right;
     navbar.classList.toggle("always", always);
     navBack.hidden = !back;
@@ -490,7 +491,7 @@
   async function screenGame(subj, code) {
     const ind = await getGroup(subj, code);
     if (!ind) return go(`#/s/${subj}`);
-    setNav({ title: "โหมดเกม", back: `#/i/${subj}/${enc(code)}`, backLabel: groupLabel(ind, code), always: true });
+    setNav({ title: "โหมดเกม", back: `#/i/${subj}/${enc(code)}`, backLabel: "ออก", always: true, compact: true });
     const box = h("div");
     render(box);
     window.OnetGame.start(box, { questions: ind.questions, title: ind.isSet ? ind.text : `${code} ${ind.text}`, onExit: () => go(`#/i/${subj}/${enc(code)}`) });

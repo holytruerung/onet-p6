@@ -47,6 +47,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(0,122,255,.4
 .nav-back[hidden] { display: none; }
 .nav-title { font-weight: 600; font-size: 17px; opacity: 0; transition: opacity .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55vw; }
 .navbar.scrolled .nav-title, .navbar.always .nav-title { opacity: 1; }
+.navbar.compact { min-height: calc(34px + var(--safe-top)); }
+.navbar.compact .nav-back, .navbar.compact .nav-title { font-size: 15px; padding-top: 4px; padding-bottom: 4px; }
 .nav-right { justify-self: end; padding-right: 8px; color: var(--label3); font-size: 15px; font-variant-numeric: tabular-nums; }
 
 .app { max-width: 720px; margin: 0 auto; padding: 0 16px calc(40px + var(--safe-bottom)); }

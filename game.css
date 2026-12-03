@@ -182,3 +182,4 @@
 .g-mon.art:has(.m-fly) { bottom: 26%; }
 .g-heroes { grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 620px) { .g-heroes { grid-template-columns: repeat(4, 1fr); } }
+body:has(.navbar.compact) .g-stage { top: calc(34px + var(--safe-top)); }
