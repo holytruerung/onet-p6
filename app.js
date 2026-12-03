@@ -303,7 +303,7 @@
           h("span", { class: "ind-code" }, i.code),
           h("span", { class: "ind-foot" },
             h("span", { class: "ind-count" }, `${i.count} ข้อ`),
-            h("span", { class: "ind-years" }, i.years.length === 1 ? `ปี ${i.years[0]}` : `${i.years.length} ปี (${i.years[0]}–${i.years[i.years.length - 1]})`)));
+            h("span", { class: "ind-years" }, ((ys) => !ys.length ? "ข้อฝึกจากครู" : ys.length === 1 ? `ปี ${ys[0]}` : `${ys.length} ปี (${ys[0]}–${ys[ys.length - 1]})`)(i.years.filter((y) => y && y !== "undefined").sort()))));
       })),
       footer(),
     );
