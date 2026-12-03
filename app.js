@@ -278,7 +278,6 @@
     render(
       h("h1", { class: "large-title" }, meta.name),
       h("p", { class: "subtitle" }, (s.sets || []).length ? `${s.sets.length} ชุดข้อสอบที่เปิดให้ฝึก` : "ยังไม่มีชุดข้อสอบที่เปิดให้ฝึก"),
-      (s.sets || []).length ? h("div", { class: "section-header" }, "ชุดข้อสอบที่ครูจัด") : null,
       (s.sets || []).length ? h("div", { class: "ind-grid" }, s.sets.map((t) => {
         const code = "set:" + t.id;
         const run = loadRun(subj, code);
@@ -287,7 +286,7 @@
           h("span", { class: "ind-top" }, h("span", { class: "icon big" }, t.count), done ? h("span", { class: "ind-done" }, `ทำแล้ว ${done}/${run.order.length}`) : null),
           h("span", { class: "ind-name" }, t.title),
           t.description ? h("span", { class: "ind-code" }, t.description) : null,
-          h("span", { class: "ind-foot" }, h("span", { class: "ind-count" }, `${t.count} ข้อ`), h("span", { class: "ind-years" }, "ชุดฝึกจากครู")));
+          h("span", { class: "ind-foot" }, h("span", { class: "ind-count" }, `${t.count} ข้อ`)));
       })) : null,
       footer(),
     );
@@ -327,7 +326,7 @@
     };
     render(
       h("div", { class: "hero" },
-        h("div", { class: "code" }, ind.isSet ? "ชุดข้อสอบที่ครูจัด · " + ind.questions.length + " ข้อ" : `ตัวชี้วัด ${code}`),
+        h("div", { class: "code" }, ind.isSet ? "ชุดข้อสอบ · " + ind.questions.length + " ข้อ" : `ตัวชี้วัด ${code}`),
         h("h2", {}, ind.text),
         h("div", { class: "stats" },
           h("div", { class: "stat" }, h("b", {}, ind.questions.length), h("span", {}, "ข้อ")),
