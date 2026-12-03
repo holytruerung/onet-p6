@@ -93,6 +93,9 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
 .mainnav{display:flex;gap:4px;background:var(--fill);border-radius:12px;padding:3px}.mainnav button{padding:7px 16px;border-radius:9px;font-weight:600;font-size:15px;color:var(--ink2);white-space:nowrap}.mainnav button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 @media(min-width:760px){.top-in{flex-wrap:nowrap}.mainnav{margin-left:auto}.who{margin-left:12px}}
 @media(max-width:759px){.mainnav{order:3;width:100%}.mainnav button{flex:1;padding:7px 6px}}
+.asbtn{min-height:34px;padding:6px 12px;font-size:14px;border-radius:10px}.lstat{font-size:11px;text-align:center;margin-top:3px;font-weight:600}.lstat.on{color:#1E7E3A}.lstat.off{color:var(--mute)}
+.tag.set{background:rgba(52,199,89,.15);color:#1E7E3A}.tag.set.off{background:var(--fill);color:var(--mute)}
+.asrow{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer}.asrow input{width:20px;height:20px;flex:none}.asrow small{display:block;color:var(--mute)}
 .stu{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px 14px}
 .stu .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,122,255,.1);color:var(--blue);font-weight:700}
 .stu .nm{flex:1;min-width:0}.stu .nm small{display:block;color:var(--mute);font-size:12px}
@@ -152,7 +155,7 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
     <input id="q" type="search" placeholder="ค้นหาคำในโจทย์ หรือเลขข้อ…">
     <select id="fy"><option value="">ทุกปี</option></select>
     <select id="fi"><option value="">ทุกตัวชี้วัด</option></select>
-    <select id="fo"><option value="">ทั้งเปิดและปิด</option><option value="1">เปิดให้นักเรียนฝึก</option><option value="0">ปิดอยู่</option></select>
+    <select id="fo"><option value="">ทุกข้อ</option><option value="1">อยู่ในชุดแล้ว</option><option value="0">ยังไม่ได้จัดใส่ชุด</option></select>
     <button class="btn" id="add">＋ เพิ่มข้อสอบใหม่</button>
   </div>
   <div class="sum" id="sum"></div>
@@ -166,6 +169,15 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
   <label class="f">ชื่อ - นามสกุล</label><input class="in" id="std_name" type="text" maxlength="80" placeholder="เช่น เด็กชายสมชาย ใจดี">
   <div class="hint">หน้านักเรียนจะแสดงเฉพาะ เลขที่ + ชื่อจริง (ไม่แสดงคำนำหน้าและนามสกุล)</div>
   <div class="acts"><button class="btn gray" id="std_cancel">ยกเลิก</button><button class="btn" id="std_save">บันทึก</button></div>
+</div></div>
+
+<div class="dlg" id="asdlg"><div class="box">
+  <h2>จัดใส่ชุดข้อสอบ</h2>
+  <div class="hint" id="as_q" style="text-align:center;margin:0 0 10px"></div>
+  <div id="as_list" style="display:grid;gap:8px;max-height:50vh;overflow:auto"></div>
+  <button class="btn tint" id="as_new" style="width:100%;margin-top:10px">＋ สร้างชุดใหม่ใส่ข้อนี้</button>
+  <div class="hint">ข้อสอบที่อยู่ในชุดที่เปิดอยู่ นักเรียนจะเห็นทันที · ถ้าชุดเต็มอยู่แล้ว ระบบเพิ่มจำนวนข้อในชุดให้เอง</div>
+  <div class="acts"><button class="btn gray" id="as_cancel">ยกเลิก</button><button class="btn" id="as_save">บันทึก</button></div>
 </div></div>
 
 <div class="ed" id="sed"><div class="sheet">
@@ -253,9 +265,9 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
       </div>
 
       <div class="card" style="display:flex;align-items:center;gap:12px">
-        <label class="sw"><input type="checkbox" id="e_open"><span></span></label>
-        <div><b>เปิดให้นักเรียนฝึก</b><div class="hint" style="margin:0">ปิดไว้ = นักเรียนมองไม่เห็นข้อนี้</div></div>
-        <button class="btn red" id="del" style="margin-left:auto">ลบข้อนี้</button>
+        <input type="checkbox" id="e_open" hidden>
+        <div style="flex:1"><b>ชุดข้อสอบ</b><div class="hint" style="margin:0" id="e_sets"></div></div>
+        <button class="btn red" id="del">ลบข้อนี้</button>
       </div>
       <div class="hint" id="e_upd"></div>
     </div>
@@ -313,30 +325,44 @@ function filtered(){
   var t=$('q').value.trim(),y=$('fy').value,i=$('fi').value,o=$('fo').value;
   return subjQs().filter(function(q){
     if(y&&String(q.year)!==y)return false; if(i&&q.indicator!==i)return false;
-    if(o==='1'&&q.open!==true)return false; if(o==='0'&&q.open===true)return false;
+    if(o==='1'&&!setsOf(q.id).length)return false; if(o==='0'&&setsOf(q.id).length)return false;
     if(t){var hay=(q.text+' '+q.passage+' '+q.no+' '+q.year+' '+q.choice1+' '+q.choice2+' '+q.choice3+' '+q.choice4).toLowerCase();if(hay.indexOf(t.toLowerCase())<0)return false}
     return true}).sort(function(a,b){return String(a.year).localeCompare(String(b.year))||Number(a.sort)-Number(b.sort)});
 }
 function strip(s){return String(s||'').replace(/<[^>]+>/g,' ').replace(/\[รูป\]/g,'(รูป)')}
+function setsOf(id){return (S.sets||[]).filter(function(x){return x.question_ids.indexOf(id)>=0})}
+function recomputeOpen(){var on={};(S.sets||[]).forEach(function(x){if(x.open)x.question_ids.forEach(function(id){on[id]=1})});S.qs.forEach(function(q){q.open=!!on[q.id]})}
+function srcTag(q){return String(q.id).indexOf('new-')===0?(q.year?'<span class="tag y">ปี '+esc(q.year)+'</span>':''):'<span class="tag y">O-NET '+esc(q.year)+' ข้อ '+esc(q.no)+'</span>'}
+function setTags(q){return setsOf(q.id).map(function(x){return '<span class="tag set'+(x.open?'':' off')+'" title="'+(x.open?'ชุดเปิดอยู่':'ชุดปิดอยู่')+'">📦 '+esc(x.title)+'</span>'}).join('')}
 function renderList(){
-  var list=filtered(),open=list.filter(function(q){return q.open===true}).length;
-  $('sum').innerHTML='แสดง <b>'+list.length+'</b> ข้อ · เปิดให้ฝึก <b>'+open+'</b> ข้อ'+(list.length?' &nbsp;<button class="btn tint" id="allon">เปิดทั้งหมดที่แสดง</button><button class="btn gray" id="alloff">ปิดทั้งหมดที่แสดง</button>':'');
-  if(list.length){$('allon').onclick=function(){bulk(list,true)};$('alloff').onclick=function(){bulk(list,false)}}
-  $('list').innerHTML=list.length?list.map(function(q){
-    var isNew=String(q.id).indexOf('new-')===0;
-    return '<div class="item" data-id="'+esc(q.id)+'"><div><label class="sw"><input type="checkbox" '+(q.open===true?'checked':'')+'><span></span></label><div class="swl">'+(q.open===true?'เปิด':'ปิด')+'</div></div>'+
-    '<div class="body"><div class="meta">'+(isNew?'<span class="tag new">ครูเพิ่ม</span>':'<span class="tag y">O-NET '+esc(q.year)+' ข้อ '+esc(q.no)+'</span>')+'<span class="tag i">'+esc(q.indicator)+'</span><span class="tag">'+TYPE[q.type]+'</span>'+(q.images?'<span class="tag">มีรูป</span>':'')+'</div>'+
+  var list=filtered(),used=list.filter(function(q){return setsOf(q.id).length}).length;
+  $('sum').innerHTML='แสดง <b>'+list.length+'</b> ข้อ · อยู่ในชุดแล้ว <b>'+used+'</b> ข้อ · ยังไม่ได้จัดใส่ชุด <b>'+(list.length-used)+'</b> ข้อ';
+  $('list').innerHTML=list.length?list.map(function(q){var n=setsOf(q.id).length;
+    return '<div class="item" data-id="'+esc(q.id)+'"><div><button class="btn tint asbtn">จัดใส่ชุด</button><div class="lstat '+(q.open?'on':'off')+'">'+(q.open?'● ใช้งานอยู่':n?'ชุดยังปิดอยู่':'ยังไม่ใช้งาน')+'</div></div>'+
+    '<div class="body"><div class="meta">'+srcTag(q)+'<span class="tag i">'+esc(q.indicator)+'</span><span class="tag">'+TYPE[q.type]+'</span>'+(q.images?'<span class="tag">มีรูป</span>':'')+setTags(q)+'</div>'+
     '<div class="txt">'+esc(strip(q.text)||'(ยังไม่มีโจทย์)')+'</div>'+(q.updated_at?'<div class="upd">แก้ล่าสุด '+esc(q.updated_at)+' โดย '+esc(q.updated_by)+'</div>':'')+'</div></div>'}).join(''):'<div class="empty">ไม่พบข้อสอบตามที่ค้นหา</div>';
   [].forEach.call($('list').querySelectorAll('.item'),function(el){
     var q=S.qs.find(function(x){return x.id===el.dataset.id});
     el.querySelector('.body').onclick=function(){openEditor(q)};
-    el.querySelector('input').onchange=function(e){var v=e.target.checked;run('setOpen',[q.id],v).then(function(){q.open=v;renderList();toast(v?'เปิดให้นักเรียนฝึกแล้ว':'ปิดแล้ว')}).catch(function(m){e.target.checked=!v;toast(m,1)})};
+    el.querySelector('.asbtn').onclick=function(){openAssign(q)};
   });
 }
-function bulk(list,v){
-  if(!confirm((v?'เปิด':'ปิด')+' '+list.length+' ข้อที่แสดงอยู่ ใช่ไหม?'))return;
-  run('setOpen',list.map(function(q){return q.id}),v).then(function(n){list.forEach(function(q){q.open=v});renderList();toast((v?'เปิด':'ปิด')+'แล้ว '+n+' ข้อ')}).catch(function(m){toast(m,1)});
-}
+/* จัดใส่ชุด */
+var asQ=null;
+function openAssign(q){asQ=q;var list=S.sets.filter(function(x){return x.subject===q.subject});
+  $('as_q').textContent=strip(q.text).slice(0,90);
+  $('as_list').innerHTML=list.length?list.map(function(x){var inn=x.question_ids.indexOf(q.id)>=0;
+    return '<label class="asrow"><input type="checkbox" value="'+esc(x.id)+'"'+(inn?' checked':'')+'><div style="flex:1;min-width:0"><b>'+esc(x.title)+'</b><small>'+x.question_ids.length+' / '+(x.size||x.question_ids.length)+' ข้อ · '+(x.open?'เปิดให้นักเรียนอยู่':'ชุดปิดอยู่')+'</small></div></label>'}).join(''):'<div class="empty" style="padding:16px">วิชานี้ยังไม่มีชุดข้อสอบ</div>';
+  $('asdlg').classList.add('on')}
+$('as_cancel').onclick=function(){$('asdlg').classList.remove('on')};
+$('as_new').onclick=function(){$('asdlg').classList.remove('on');S.mode='s';[].forEach.call($('mode').children,function(x){x.classList.toggle('on',x.dataset.m==='s')});showViews();
+  openSet({id:'',subject:asQ.subject,title:'',description:'',question_ids:[asQ.id],size:10,open:false})};
+$('as_save').onclick=function(){var ids=[].map.call($('as_list').querySelectorAll('input:checked'),function(c){return c.value});
+  $('as_save').disabled=true;$('as_save').textContent='กำลังบันทึก…';
+  api('assignSets',{id:asQ.id,subject:asQ.subject,set_ids:ids}).then(function(r){
+    r.sets.forEach(function(sv){var i=S.sets.findIndex(function(x){return x.id===sv.id});if(i>=0)S.sets[i]=sv});
+    recomputeOpen();$('asdlg').classList.remove('on');renderList();renderSets();recomputeOpen();renderList();toast(r.open?'จัดใส่ชุดแล้ว ✓ นักเรียนเห็นข้อนี้แล้ว':ids.length?'บันทึกแล้ว (ชุดยังปิดอยู่)':'เอาออกจากชุดแล้ว — ข้อนี้ยังไม่ใช้งาน')
+  }).catch(function(m){toast(m,1)}).then(function(){$('as_save').disabled=false;$('as_save').textContent='บันทึก'})};
 
 /* ---------- editor ---------- */
 $('add').onclick=function(){openEditor({id:'',subject:S.subj,year:new Date().getFullYear()+543,no:'',type:'mc',indicator:'',indicator_other:'',passage:'',text:'',choice1:'',choice2:'',choice3:'',choice4:'',statements:'',words:'',answer:'',answer_note:'',explanation:'',images:'',open:false})};
@@ -346,11 +372,12 @@ function formState(){return JSON.stringify(collect())}
 function dirty(){return S.cur&&formState()!==snap}
 function openEditor(q){
   S.cur=q;S.imgs=String(q.images||'').split('\n').filter(String);
-  $('edTitle').textContent=q.id?(String(q.id).indexOf('new-')===0?'แก้ไขข้อที่ครูเพิ่ม':'แก้ไข O-NET '+q.year+' ข้อ '+q.no):'เพิ่มข้อสอบใหม่ — '+TH[q.subject];
+  $('edTitle').textContent=q.id?(String(q.id).indexOf('new-')===0?'แก้ไขข้อสอบ':'แก้ไข O-NET '+q.year+' ข้อ '+q.no):'เพิ่มข้อสอบใหม่ — '+TH[q.subject];
   $('e_year').value=q.year;$('e_no').value=q.no;$('e_type').value=q.type;
   $('e_ind').innerHTML='<option value="">— เลือกตัวชี้วัด —</option>'+S.inds.filter(function(i){return i.subject===q.subject}).map(function(i){return '<option value="'+esc(i.code)+'"'+(i.code===q.indicator?' selected':'')+'>'+esc(i.code)+' — '+esc(i.text)+'</option>'}).join('');
   $('e_ind2').value=q.indicator_other||'';$('e_passage').value=q.passage||'';$('pwrap').open=!!q.passage;
   $('e_text').value=q.text||'';$('e_exp').value=q.explanation||'';$('e_note').value=q.answer_note||'';$('e_open').checked=q.open===true;
+  var ss=setsOf(q.id);$('e_sets').innerHTML=ss.length?'อยู่ใน: '+ss.map(function(x){return esc(x.title)+(x.open?'':' (ชุดปิดอยู่)')}).join(', '):(q.id?'ยังไม่ได้จัดใส่ชุด — นักเรียนยังไม่เห็นข้อนี้ กด "จัดใส่ชุด" ในรายการข้อสอบ':'บันทึกแล้วกด "จัดใส่ชุด" ในรายการ เพื่อให้นักเรียนเห็น');
   $('del').style.display=String(q.id).indexOf('new-')===0?'':'none';
   $('e_upd').textContent=q.updated_at?'แก้ล่าสุด '+q.updated_at+' โดย '+q.updated_by:'';
   renderAnswer(q);renderImgs();$('ed').classList.add('on');snap=formState();preview();
@@ -442,7 +469,7 @@ function showViews(){var ex=S.view==='exam';$('subjects').hidden=$('mode').hidde
   if(S.view==='st')loadStudents();else if(S.view==='sc')loadScores()}});
 function qById(id){return S.qs.find(function(x){return x.id===id})}
 function qLabel(q){if(!q)return '<b>(ไม่พบข้อนี้)</b>';var isNew=String(q.id).indexOf('new-')===0;
-  return '<div class="meta">'+(isNew?'<span class="tag new">ครูเพิ่ม</span>':'<span class="tag y">O-NET '+esc(q.year)+' ข้อ '+esc(q.no)+'</span>')+'<span class="tag i">'+esc(q.indicator)+'</span><span class="tag">'+TYPE[q.type]+'</span></div><div>'+esc(strip(q.text)||'(ไม่มีโจทย์)')+'</div>'}
+  return '<div class="meta">'+srcTag(q)+'<span class="tag i">'+esc(q.indicator)+'</span><span class="tag">'+TYPE[q.type]+'</span></div><div>'+esc(strip(q.text)||'(ไม่มีโจทย์)')+'</div>'}
 function renderSets(){
   var list=S.sets.filter(function(x){return x.subject===S.subj}),open=list.filter(function(x){return x.open}).length;
   $('ssum').innerHTML='วิชา'+TH[S.subj]+' มี <b>'+list.length+'</b> ชุด · เปิดให้นักเรียนทำ <b>'+open+'</b> ชุด';
@@ -452,7 +479,7 @@ function renderSets(){
   [].forEach.call($('slist').querySelectorAll('.setcard'),function(el){var x=S.sets.find(function(y){return y.id===el.dataset.id});
     el.querySelector('.body').onclick=function(){openSet(x)};
     el.querySelector('input').onchange=function(e){var v=e.target.checked;
-      run('saveSet',Object.assign({},x,{open:v})).then(function(sv){Object.assign(x,sv);renderSets();toast(v?'เปิดชุดให้นักเรียนแล้ว':'ปิดชุดแล้ว')}).catch(function(m){e.target.checked=!v;toast(m,1)})}});
+      run('saveSet',Object.assign({},x,{open:v})).then(function(sv){Object.assign(x,sv);renderSets();recomputeOpen();renderList();toast(v?'เปิดชุดให้นักเรียนแล้ว':'ปิดชุดแล้ว')}).catch(function(m){e.target.checked=!v;toast(m,1)})}});
 }
 $('addset').onclick=function(){openSet({id:'',subject:S.subj,title:'',description:'',question_ids:[],size:10,open:false})};
 function openSet(x){S.sd={id:x.id,subject:x.subject,title:x.title,description:x.description,ids:x.question_ids.slice(),size:x.size||x.question_ids.length||10,open:x.open};$('s_size').value=S.sd.size;
@@ -482,10 +509,10 @@ $('ssave').onclick=function(){var d=S.sd;d.title=$('s_title').value.trim();d.des
   $('ssave').disabled=true;$('ssave').textContent='กำลังบันทึก…';
   run('saveSet',{id:d.id,subject:d.subject,title:d.title,description:d.description,question_ids:d.ids,size:d.size,open:d.open}).then(function(sv){
     var i=S.sets.findIndex(function(x){return x.id===sv.id});if(i>=0)S.sets[i]=sv;else S.sets.push(sv);
-    $('sed').classList.remove('on');S.sd=null;renderSets();toast(sv.question_ids.length<sv.size?'บันทึกแล้ว (ยังไม่ครบ '+sv.size+' ข้อ จึงยังเปิดไม่ได้)':'บันทึกชุดแล้ว ✓')
+    $('sed').classList.remove('on');S.sd=null;renderSets();recomputeOpen();renderList();toast(sv.question_ids.length<sv.size?'บันทึกแล้ว (ยังไม่ครบ '+sv.size+' ข้อ จึงยังเปิดไม่ได้)':'บันทึกชุดแล้ว ✓')
   }).catch(function(m){toast(m,1)}).then(function(){$('ssave').disabled=false;$('ssave').textContent='บันทึก'})};
 $('s_del').onclick=function(){var d=S.sd;if(!confirm('ลบชุด "'+d.title+'" ใช่ไหม? (ข้อสอบในคลังไม่ถูกลบ)'))return;
-  run('deleteSet',d.id).then(function(){S.sets=S.sets.filter(function(x){return x.id!==d.id});$('sed').classList.remove('on');S.sd=null;renderSets();toast('ลบชุดแล้ว')}).catch(function(m){toast(m,1)})};
+  run('deleteSet',d.id).then(function(){S.sets=S.sets.filter(function(x){return x.id!==d.id});$('sed').classList.remove('on');S.sd=null;renderSets();recomputeOpen();renderList();toast('ลบชุดแล้ว')}).catch(function(m){toast(m,1)})};
 $('s_new').onclick=function(){S.addingToSet=true;$('sed').classList.remove('on');$('add').onclick()};
 /* ตัวเลือกข้อจากคลัง */
 var pkSel=[];
