@@ -84,7 +84,10 @@
     setState(btn, "loading");
     load(fileId).then(start).catch(() => { if (S.cur === btn) sayWithDevice(btn, text); });
   }
-  player.onended = () => { setState(S.cur, ""); S.cur = null; };
+  player.onended = () => {
+    if (player.src === SILENT) return; // เสียงเงียบที่ใช้ปลดล็อก ไม่ใช่เสียงจริง
+    setState(S.cur, ""); S.cur = null;
+  };
 
   function button(q, key, text) {
     const fileId = q && q.audio && q.audio[key];
