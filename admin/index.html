@@ -74,7 +74,7 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
 .toast.err{background:#D70015}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:40;font-size:17px;color:var(--mute);text-align:center;padding:20px}
 .spin{width:34px;height:34px;border:3px solid var(--fill);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 12px}@keyframes sp{to{transform:rotate(360deg)}}
-.mode{display:flex;gap:8px;margin:12px 0 0}.mode button{padding:8px 14px;border-radius:99px;background:var(--fill);font-weight:600;font-size:14px}.mode button.on{background:var(--ink);color:#fff}
+.mode{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.mode button{padding:8px 14px;border-radius:99px;background:var(--fill);font-weight:600;font-size:14px}.mode button.on{background:var(--ink);color:#fff}
 .sets{display:grid;gap:10px}.setcard{background:#fff;border-radius:var(--r);padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .setcard .body{flex:1;min-width:0;cursor:pointer}.setcard h4{margin:0;font-size:17px}.setcard p{margin:2px 0 0;color:var(--mute);font-size:13px}
 .meter{height:6px;border-radius:6px;background:var(--fill);overflow:hidden;margin-top:6px;max-width:220px}.meter i{display:block;height:100%;background:var(--green)}.meter.part i{background:#FF9500}
@@ -89,6 +89,18 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
 .lnote{font-size:13px;margin-top:8px!important}.lback{display:inline-block;margin-top:10px;color:var(--blue);text-decoration:none;font-size:14px}
 .signout{margin-left:8px;color:var(--blue);font-size:13px;text-decoration:underline;cursor:pointer;background:none;border:0}
 .tf{display:flex;gap:8px;align-items:center;margin:6px 0}.tf input{flex:1}.tf select{width:110px}
+.stu{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px 14px}
+.stu .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,122,255,.1);color:var(--blue);font-weight:700}
+.stu .nm{flex:1;min-width:0}.stu .nm small{display:block;color:var(--mute);font-size:12px}
+.stu .acts{display:flex;gap:6px}.stu .acts button{padding:6px 12px;border-radius:9px;background:var(--fill);font-size:14px;font-weight:600}.stu .acts .x{color:var(--red);background:rgba(255,59,48,.1)}
+.clsh{font-weight:700;margin:14px 2px 6px;color:var(--ink2)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}.dlg.on{display:flex}
+.dlg .box{background:var(--bg);border-radius:18px;padding:18px;width:100%;max-width:420px}.dlg h2{margin:0 0 6px;font-size:18px;text-align:center}
+.dlg .acts{display:flex;gap:10px;margin-top:16px}.dlg .acts .btn{flex:1}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:.5px solid var(--sep);text-align:left;vertical-align:top}.tbl th{background:#FAFAFC;color:var(--mute);font-weight:600;white-space:nowrap;position:sticky;top:0}
+.tbl td.n{text-align:right;white-space:nowrap}.tblwrap{overflow:auto;border-radius:12px}
+.linkdel{color:var(--red);font-size:13px;text-decoration:underline}.pct{display:inline-block;min-width:46px;text-align:center;padding:1px 8px;border-radius:99px;font-weight:700;font-size:13px}.pct.g{background:rgba(52,199,89,.15);color:#1E7E3A}.pct.o{background:rgba(255,149,0,.15);color:#B25E00}.pct.r{background:rgba(255,59,48,.12);color:#D70015}
 </style>
 </head>
 <body>
@@ -112,7 +124,20 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
 
 <main class="wrap">
   <div class="seg" id="subjects"></div>
-  <div class="mode" id="mode"><button data-m="q" class="on">ข้อสอบรายข้อ</button><button data-m="s">ชุดข้อสอบ</button></div>
+  <div class="mode" id="mode"><button data-m="q" class="on">ข้อสอบรายข้อ</button><button data-m="s">ชุดข้อสอบ</button><button data-m="st">👤 นักเรียน</button><button data-m="sc">📊 คะแนน</button></div>
+  <div id="stview" hidden>
+    <div class="bar"><select id="st_cls"><option value="">ทุกชั้น</option></select><input id="st_q" type="search" placeholder="ค้นหาชื่อ…"><button class="btn" id="st_add">＋ เพิ่มนักเรียน</button></div>
+    <div class="sum" id="st_sum"></div><div id="st_list"></div>
+  </div>
+  <div id="scview" hidden>
+    <div class="bar">
+      <select id="sc_cls"><option value="">ทุกชั้น</option></select><select id="sc_stu"><option value="">ทุกคน</option></select>
+      <select id="sc_sub"><option value="">ทุกวิชา</option></select><select id="sc_mode"><option value="">ทุกโหมด</option><option>ปกติ</option><option>เกม</option></select>
+      <select id="sc_view"><option value="p">สรุปรายคน</option><option value="r">รายรอบ (ล่าสุดก่อน)</option></select>
+      <button class="btn gray" id="sc_reload">↻ โหลดใหม่</button>
+    </div>
+    <div class="sum" id="sc_sum"></div><div class="tblwrap" id="sc_out"></div>
+  </div>
   <div id="sview" hidden>
     <div class="bar"><div class="sum" style="margin:0;flex:1" id="ssum"></div><button class="btn" id="addset">＋ สร้างชุดใหม่</button></div>
     <div class="sets" id="slist"></div>
@@ -129,6 +154,14 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
   <div class="list" id="list"></div>
   </div>
 </main>
+
+<div class="dlg" id="stdlg"><div class="box">
+  <h2 id="std_t">เพิ่มนักเรียน</h2>
+  <div class="row"><div><label class="f">ชั้น</label><select class="in" id="std_cls"></select></div><div><label class="f">เลขที่</label><input class="in" id="std_no" type="number" min="1" max="99" inputmode="numeric"></div></div>
+  <label class="f">ชื่อ - นามสกุล</label><input class="in" id="std_name" type="text" maxlength="80" placeholder="เช่น เด็กชายสมชาย ใจดี">
+  <div class="hint">หน้านักเรียนจะแสดงเฉพาะ เลขที่ + ชื่อจริง (ไม่แสดงคำนำหน้าและนามสกุล)</div>
+  <div class="acts"><button class="btn gray" id="std_cancel">ยกเลิก</button><button class="btn" id="std_save">บันทึก</button></div>
+</div></div>
 
 <div class="ed" id="sed"><div class="sheet">
   <div class="sh-head"><button class="btn gray" id="scancel">ยกเลิก</button><h2 id="stitle">ชุดข้อสอบ</h2><button class="btn" id="ssave">บันทึก</button></div>
@@ -397,7 +430,8 @@ $('del').onclick=function(){var q=S.cur;if(!confirm('ลบข้อนี้ถ
   run('deleteQuestion',q.id).then(function(){S.qs=S.qs.filter(function(x){return x.id!==q.id});S.cur=null;$('ed').classList.remove('on');renderList();toast('ลบแล้ว')}).catch(function(m){toast(m,1)})};
 /* ---------- ชุดข้อสอบ ---------- */
 S.sets=[];S.sd=null;S.addingToSet=false;S.mode='q';
-[].forEach.call($('mode').children,function(b){b.onclick=function(){S.mode=b.dataset.m;[].forEach.call($('mode').children,function(x){x.classList.toggle('on',x===b)});$('qview').hidden=S.mode!=='q';$('sview').hidden=S.mode!=='s';renderSets()}});
+[].forEach.call($('mode').children,function(b){b.onclick=function(){S.mode=b.dataset.m;[].forEach.call($('mode').children,function(x){x.classList.toggle('on',x===b)});$('qview').hidden=S.mode!=='q';$('sview').hidden=S.mode!=='s';$('stview').hidden=S.mode!=='st';$('scview').hidden=S.mode!=='sc';$('subjects').style.display=(S.mode==='st'||S.mode==='sc')?'none':'';
+  if(S.mode==='st')loadStudents();else if(S.mode==='sc')loadScores();else renderSets()}});
 function qById(id){return S.qs.find(function(x){return x.id===id})}
 function qLabel(q){if(!q)return '<b>(ไม่พบข้อนี้)</b>';var isNew=String(q.id).indexOf('new-')===0;
   return '<div class="meta">'+(isNew?'<span class="tag new">ครูเพิ่ม</span>':'<span class="tag y">O-NET '+esc(q.year)+' ข้อ '+esc(q.no)+'</span>')+'<span class="tag i">'+esc(q.indicator)+'</span><span class="tag">'+TYPE[q.type]+'</span></div><div>'+esc(strip(q.text)||'(ไม่มีโจทย์)')+'</div>'}
@@ -461,6 +495,62 @@ function renderPicker(){var left=S.sd.size-S.sd.ids.length-pkSel.length,t=$('pk_
   [].forEach.call($('pk_list').querySelectorAll('input'),function(c){c.onchange=function(){var id=c.closest('.pk-item').dataset.id;if(c.checked)pkSel.push(id);else pkSel=pkSel.filter(function(x){return x!==id});renderPicker()}})}
 $('pkcancel').onclick=function(){$('pk').classList.remove('on')};
 $('pkok').onclick=function(){S.sd.ids=S.sd.ids.concat(pkSel).slice(0,S.sd.size);pkSel=[];$('pk').classList.remove('on');renderSetEditor()};
+/* ---------- นักเรียน ---------- */
+var CLASSES=['ป.1','ป.2','ป.3','ป.4','ป.5','ป.6'];S.stu=null;S.scores=null;S.stEdit=null;
+function firstName(n){var s=String(n||'').trim().replace(/^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นางสาว|นาย|นาง)\s*/,'');return s.split(/\s+/)[0]||s}
+function clsList(){var m={};CLASSES.forEach(function(c){m[c]=1});(S.stu||[]).forEach(function(s){m[s.class]=1});return Object.keys(m).sort(function(a,b){var i=CLASSES.indexOf(a),j=CLASSES.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b)})}
+function usedCls(){var m={};(S.stu||[]).forEach(function(s){m[s.class]=1});return clsList().filter(function(c){return m[c]})}
+function loadStudents(force){if(S.stu&&!force)return renderStudents();$('st_list').innerHTML='<div class="empty"><div class="spin"></div>กำลังโหลดรายชื่อ…</div>';
+  return api('students').then(function(d){S.stu=d;var v=$('st_cls').value;$('st_cls').innerHTML='<option value="">ทุกชั้น</option>'+usedCls().map(function(c){return '<option>'+esc(c)+'</option>'}).join('');$('st_cls').value=v;renderStudents()}).catch(function(m){$('st_list').innerHTML='<div class="empty">'+esc(m)+'</div>'})}
+['st_cls','st_q'].forEach(function(id){$(id).addEventListener('input',renderStudents)});
+function renderStudents(){var c=$('st_cls').value,t=$('st_q').value.trim(),list=(S.stu||[]).filter(function(s){return (!c||s.class===c)&&(!t||s.name.indexOf(t)>=0)}),h='',last='';
+  $('st_sum').innerHTML='นักเรียน <b>'+list.length+'</b> คน'+(c?'':' · '+usedCls().map(function(k){return esc(k)+' '+S.stu.filter(function(s){return s.class===k}).length+' คน'}).join(' · '));
+  list.forEach(function(s){if(s.class!==last){h+='<div class="clsh">ชั้น '+esc(s.class)+'</div>';last=s.class}
+    h+='<div class="stu" style="margin-bottom:6px"><span class="no">'+s.no+'</span><div class="nm">'+esc(s.name)+'<small>หน้านักเรียนแสดงว่า: '+s.no+'. '+esc(firstName(s.name))+'</small></div><div class="acts"><button data-e="'+esc(s.id)+'">แก้ไข</button><button class="x" data-d="'+esc(s.id)+'">ลบ</button></div></div>'});
+  $('st_list').innerHTML=h||'<div class="empty">'+((S.stu||[]).length?'ไม่พบชื่อที่ค้นหา':'ยังไม่มีรายชื่อนักเรียน — กด "＋ เพิ่มนักเรียน"')+'</div>';
+  [].forEach.call($('st_list').querySelectorAll('[data-e]'),function(b){b.onclick=function(){openStu(S.stu.find(function(s){return s.id===b.dataset.e}))}});
+  [].forEach.call($('st_list').querySelectorAll('[data-d]'),function(b){b.onclick=function(){var s=S.stu.find(function(x){return x.id===b.dataset.d});
+    if(!confirm('ลบ '+s.class+' เลขที่ '+s.no+' '+s.name+' ออกจากรายชื่อ ใช่ไหม?\n(คะแนนที่บันทึกไว้แล้วยังอยู่)'))return;b.disabled=true;
+    api('studentDelete',{id:s.id}).then(function(){S.stu=S.stu.filter(function(x){return x.id!==s.id});renderStudents();toast('ลบแล้ว')}).catch(function(m){b.disabled=false;toast(m,1)})}})}
+function openStu(s){var c=$('st_cls').value||'ป.6';S.stEdit=s||null;$('std_t').textContent=s?'แก้ไขข้อมูลนักเรียน':'เพิ่มนักเรียน';
+  $('std_cls').innerHTML=clsList().map(function(k){return '<option>'+esc(k)+'</option>'}).join('');$('std_cls').value=s?s.class:c;
+  var next=function(){var m=0;(S.stu||[]).forEach(function(x){if(x.class===$('std_cls').value&&x.no>m)m=x.no});return m+1};
+  $('std_no').value=s?s.no:next();$('std_name').value=s?s.name:'';$('std_cls').onchange=function(){if(!S.stEdit)$('std_no').value=next()};
+  $('stdlg').classList.add('on');setTimeout(function(){$('std_name').focus()},50)}
+$('st_add').onclick=function(){openStu(null)};
+$('std_cancel').onclick=function(){$('stdlg').classList.remove('on')};
+$('std_name').onkeydown=function(e){if(e.key==='Enter')$('std_save').onclick()};
+$('std_save').onclick=function(){var o={id:S.stEdit?S.stEdit.id:'',class:$('std_cls').value,no:$('std_no').value,name:$('std_name').value.trim()};
+  if(!o.name)return toast('กรุณาใส่ชื่อ',1);$('std_save').disabled=true;$('std_save').textContent='กำลังบันทึก…';
+  api('studentSave',o).then(function(sv){var i=S.stu.findIndex(function(x){return x.id===sv.id});if(i>=0)S.stu[i]=sv;else S.stu.push(sv);
+    S.stu.sort(function(a,b){return clsList().indexOf(a.class)-clsList().indexOf(b.class)||a.no-b.no});$('stdlg').classList.remove('on');loadStudents();toast('บันทึกแล้ว ✓')
+  }).catch(function(m){toast(m,1)}).then(function(){$('std_save').disabled=false;$('std_save').textContent='บันทึก'})};
+/* ---------- คะแนน ---------- */
+function loadScores(force){if(S.scores&&!force)return renderScores();$('sc_out').innerHTML='<div class="empty"><div class="spin"></div>กำลังโหลดคะแนน…</div>';
+  Promise.all([api('scores'),S.stu?Promise.resolve(S.stu):api('students')]).then(function(r){S.scores=r[0];S.stu=r[1];scFilters();renderScores()}).catch(function(m){$('sc_out').innerHTML='<div class="empty">'+esc(m)+'</div>'})}
+$('sc_reload').onclick=function(){loadScores(true)};
+function scFilters(){var c=$('sc_cls').value,u=$('sc_sub').value,cl={},sb={};S.scores.forEach(function(r){cl[r['class']]=1;sb[r.subject]=1});(S.stu||[]).forEach(function(s){cl[s['class']]=1});
+  $('sc_cls').innerHTML='<option value="">ทุกชั้น</option>'+clsList().filter(function(k){return cl[k]}).map(function(k){return '<option>'+esc(k)+'</option>'}).join('');$('sc_cls').value=c;
+  $('sc_sub').innerHTML='<option value="">ทุกวิชา</option>'+Object.keys(TH).filter(function(k){return sb[k]}).map(function(k){return '<option value="'+k+'">'+TH[k]+'</option>'}).join('');$('sc_sub').value=u;scStu()}
+function scStu(){var c=$('sc_cls').value,v=$('sc_stu').value;$('sc_stu').innerHTML='<option value="">ทุกคน</option>'+(S.stu||[]).filter(function(s){return !c||s['class']===c}).map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s['class']+' '+s.no+'. '+firstName(s.name))+'</option>'}).join('');$('sc_stu').value=v}
+$('sc_cls').addEventListener('input',function(){scStu();renderScores()});['sc_stu','sc_sub','sc_mode','sc_view'].forEach(function(id){$(id).addEventListener('input',renderScores)});
+function pct(p){return '<span class="pct '+(p>=70?'g':p>=50?'o':'r')+'">'+p+'%</span>'}
+function dur(s){s=Math.round(s||0);return s<60?s+' วิ':Math.floor(s/60)+' น. '+(s%60)+' วิ'}
+function renderScores(){if(!S.scores)return;var c=$('sc_cls').value,st=$('sc_stu').value,u=$('sc_sub').value,m=$('sc_mode').value,view=$('sc_view').value;
+  var rows=S.scores.filter(function(r){return (!c||r['class']===c)&&(!st||r.student_id===st)&&(!u||r.subject===u)&&(!m||r.mode===m)});
+  var tot=rows.reduce(function(a,r){return a+r.score},0),all=rows.reduce(function(a,r){return a+r.total},0);
+  $('sc_sum').innerHTML='ทำไปแล้ว <b>'+rows.length+'</b> รอบ'+(all?' · ถูกรวม <b>'+tot+'/'+all+'</b> ข้อ ('+Math.round(tot/all*100)+'%)':'')+' · ข้อมูลทั้งหมดอยู่ในแท็บ "คะแนน" ของ Google Sheet';
+  if(!rows.length&&view==='r'){$('sc_out').innerHTML='<div class="empty">ยังไม่มีคะแนนตามที่เลือก</div>';return}
+  if(view==='r'){$('sc_out').innerHTML='<table class="tbl"><tr><th>เวลา</th><th>ชั้น</th><th>เลขที่</th><th>ชื่อ</th><th>วิชา</th><th>ตัวชี้วัด / ชุด</th><th>โหมด</th><th>คะแนน</th><th></th><th>ใช้เวลา</th><th></th></tr>'+
+    rows.map(function(r){return '<tr><td>'+esc(r.time)+'</td><td>'+esc(r['class'])+'</td><td class="n">'+r.no+'</td><td>'+esc(r.name)+'</td><td>'+esc(TH[r.subject]||r.subject)+'</td><td>'+esc(r.group_title)+'</td><td>'+esc(r.mode)+'</td><td class="n">'+r.score+'/'+r.total+'</td><td>'+pct(r.percent)+'</td><td class="n">'+dur(r.seconds)+'</td><td><button class="linkdel" data-r="'+esc(r.run_id)+'" title="ลบคะแนนรอบนี้">ลบ</button></td></tr>'}).join('')+'</table>';
+    [].forEach.call($('sc_out').querySelectorAll('[data-r]'),function(b){b.onclick=function(){var r=S.scores.find(function(x){return x.run_id===b.dataset.r});if(!confirm('ลบคะแนนรอบนี้ของ '+r.name+' ('+r.score+'/'+r.total+') ใช่ไหม?'))return;b.disabled=true;
+      api('scoreDelete',{run_id:r.run_id}).then(function(){S.scores=S.scores.filter(function(x){return x!==r});renderScores();toast('ลบคะแนนแล้ว')}).catch(function(m){b.disabled=false;toast(m,1)})}});return}
+  var by={};rows.forEach(function(r){var k=r.student_id;var o=by[k]||(by[k]={n:0,s:0,t:0,best:0,last:r.time,subs:{}});o.n++;o.s+=r.score;o.t+=r.total;o.best=Math.max(o.best,r.percent);o.subs[r.subject]=1});
+  var stus=(S.stu||[]).filter(function(s){return (!c||s['class']===c)&&(!st||s.id===st)});
+  var known={};stus.forEach(function(s){known[s.id]=1});
+  rows.forEach(function(r){if(!known[r.student_id]&&!st&&(!c||r['class']===c)){known[r.student_id]=1;stus.push({id:r.student_id,'class':r['class'],no:r.no,name:r.name+' (ลบออกจากรายชื่อแล้ว)'})}});
+  $('sc_out').innerHTML='<table class="tbl"><tr><th>ชั้น</th><th>เลขที่</th><th>ชื่อ</th><th>จำนวนรอบ</th><th>ถูกรวม</th><th>เฉลี่ย</th><th>ดีที่สุด</th><th>วิชาที่ทำ</th><th>ทำล่าสุด</th></tr>'+
+    stus.map(function(s){var o=by[s.id];return '<tr><td>'+esc(s['class'])+'</td><td class="n">'+s.no+'</td><td>'+esc(s.name)+'</td>'+(o?'<td class="n">'+o.n+'</td><td class="n">'+o.s+'/'+o.t+'</td><td>'+pct(Math.round(o.s/o.t*100))+'</td><td>'+pct(o.best)+'</td><td>'+Object.keys(o.subs).map(function(k){return TH[k]||k}).join(', ')+'</td><td>'+esc(o.last)+'</td>':'<td class="n" style="color:var(--mute)">0</td><td colspan="5" style="color:var(--mute)">ยังไม่ได้ทำ</td>')+'</tr>'}).join('')+'</table>'}
 window.addEventListener('beforeunload',function(e){if($('ed').classList.contains('on')&&dirty()){e.preventDefault();e.returnValue=''}});
 </script>
 </body>

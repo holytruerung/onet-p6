@@ -137,7 +137,7 @@
       const normal = Math.min(questions.length - bossHp, 12);
       root.innerHTML = "";
       const wrap = el("div", "g-select");
-      wrap.append(el("h2", "g-h2", "เลือกตัวละครของคุณ"), el("p", "g-sub", opts.title ? `ด่าน: ${opts.title}` : ""));
+      wrap.append(el("h2", "g-h2", "เลือกตัวละครของคุณ"), el("p", "g-sub", [opts.student ? `👤 ${opts.student}` : "", opts.title ? `ด่าน: ${opts.title}` : ""].filter(String).join(" · ")));
       const grid = el("div", "g-heroes idle");
       HEROES.forEach((h) => {
         const b = el("button", "g-hero-card" + (h.id === heroId ? " on" : ""), `<div class="g-hero-pic">${heroSVG(h)}</div><b>${h.name}</b><span>${h.tag}</span>`);
@@ -159,7 +159,7 @@
     /* ---------- หน้าเล่น ---------- */
     function play(normalCount, bossHp) {
       const hero = HEROES.find((x) => x.id === heroId);
-      const S = { hearts: 3, stage: 0, total: normalCount + 1, hp: 1, maxHp: 1, correct: 0, answered: 0,
+      const S = { hearts: 3, stage: 0, total: normalCount + 1, hp: 1, maxHp: 1, correct: 0, answered: 0, wrongIds: [], t0: Date.now(),
         pool: shuffle(questions), missed: [], offset: 0, busy: false };
       root.innerHTML = "";
       const stage = el("div", "g-stage idle");
@@ -400,6 +400,7 @@
           S.busy = false; ask();
         } else {
           S.missed.push(q);
+          if (!S.wrongIds.includes(q.id)) S.wrongIds.push(q.id);
           await bite();
           if (!alive()) return;
           const fb = el("div", "g-fb", `<b>โดนกัด! 🦷</b><div class="g-ans">คำตอบที่ถูก: ${answerLabel(q)}</div>${q.answer_note ? `<div class="g-ans">${q.answer_note}</div>` : ""}<p>${(q.explanation || "").replace(/\n/g, "<br>")}</p>`);
@@ -418,6 +419,9 @@
         else { setPose("hurt"); heroEl.classList.add("down"); }
         if (win) setPose("windup");
         const stars = win ? S.hearts : 0;
+        const saveNote = el("div", "g-save", opts.onFinish && S.answered ? "กำลังบันทึกคะแนน…" : "");
+        if (opts.onFinish && S.answered) Promise.resolve(opts.onFinish({ win, correct: S.correct, answered: S.answered, wrong: S.wrongIds, seconds: (Date.now() - S.t0) / 1000 }))
+          .then(() => { saveNote.textContent = `✓ บันทึกคะแนนของ ${opts.student || "นักเรียน"} แล้ว`; }, () => { saveNote.textContent = "บันทึกคะแนนไม่สำเร็จ (เชื่อมต่อไม่ได้)"; });
         panel.innerHTML = "";
         const box = el("div", "g-end " + (win ? "win" : "lose"), `
           <div class="g-end-icon">${win ? "🏆" : "💫"}</div>
@@ -427,7 +431,7 @@
         const again = el("button", "g-btn big", "เล่นอีกครั้ง"); again.onclick = () => play(normalCount, bossHp);
         const change = el("button", "g-btn tinted", "เปลี่ยนตัวละคร"); change.onclick = screenSelect;
         const back = el("button", "g-btn plain", "กลับหน้าตัวชี้วัด"); back.onclick = () => opts.onExit && opts.onExit();
-        box.append(again, change, back);
+        box.append(saveNote, again, change, back);
         panel.append(box);
         box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
