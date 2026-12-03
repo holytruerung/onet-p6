@@ -89,6 +89,10 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
 .lnote{font-size:13px;margin-top:8px!important}.lback{display:inline-block;margin-top:10px;color:var(--blue);text-decoration:none;font-size:14px}
 .signout{margin-left:8px;color:var(--blue);font-size:13px;text-decoration:underline;cursor:pointer;background:none;border:0}
 .tf{display:flex;gap:8px;align-items:center;margin:6px 0}.tf input{flex:1}.tf select{width:110px}
+[hidden]{display:none!important}
+.mainnav{display:flex;gap:4px;background:var(--fill);border-radius:12px;padding:3px}.mainnav button{padding:7px 16px;border-radius:9px;font-weight:600;font-size:15px;color:var(--ink2);white-space:nowrap}.mainnav button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+@media(min-width:760px){.top-in{flex-wrap:nowrap}.mainnav{margin-left:auto}.who{margin-left:12px}}
+@media(max-width:759px){.mainnav{order:3;width:100%}.mainnav button{flex:1;padding:7px 6px}}
 .stu{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px 14px}
 .stu .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,122,255,.1);color:var(--blue);font-weight:700}
 .stu .nm{flex:1;min-width:0}.stu .nm small{display:block;color:var(--mute);font-size:12px}
@@ -119,12 +123,13 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.6}
 
 <header class="top"><div class="top-in">
   <div class="brand">หน้าครู · คลังข้อสอบ O-NET ป.6<small>โรงเรียนบ้านโนนสว่างท่ากระบือ</small></div>
+  <nav class="mainnav" id="mainnav" aria-label="เมนูหลัก"><button data-v="exam" class="on">📝 ข้อสอบ</button><button data-v="st">👤 นักเรียน</button><button data-v="sc">📊 คะแนน</button></nav>
   <div class="who" id="who"></div>
 </div></header>
 
 <main class="wrap">
   <div class="seg" id="subjects"></div>
-  <div class="mode" id="mode"><button data-m="q" class="on">ข้อสอบรายข้อ</button><button data-m="s">ชุดข้อสอบ</button><button data-m="st">👤 นักเรียน</button><button data-m="sc">📊 คะแนน</button></div>
+  <div class="mode" id="mode"><button data-m="q" class="on">ข้อสอบรายข้อ</button><button data-m="s">ชุดข้อสอบ</button></div>
   <div id="stview" hidden>
     <div class="bar"><select id="st_cls"><option value="">ทุกชั้น</option></select><input id="st_q" type="search" placeholder="ค้นหาชื่อ…"><button class="btn" id="st_add">＋ เพิ่มนักเรียน</button></div>
     <div class="sum" id="st_sum"></div><div id="st_list"></div>
@@ -430,8 +435,11 @@ $('del').onclick=function(){var q=S.cur;if(!confirm('ลบข้อนี้ถ
   run('deleteQuestion',q.id).then(function(){S.qs=S.qs.filter(function(x){return x.id!==q.id});S.cur=null;$('ed').classList.remove('on');renderList();toast('ลบแล้ว')}).catch(function(m){toast(m,1)})};
 /* ---------- ชุดข้อสอบ ---------- */
 S.sets=[];S.sd=null;S.addingToSet=false;S.mode='q';
-[].forEach.call($('mode').children,function(b){b.onclick=function(){S.mode=b.dataset.m;[].forEach.call($('mode').children,function(x){x.classList.toggle('on',x===b)});$('qview').hidden=S.mode!=='q';$('sview').hidden=S.mode!=='s';$('stview').hidden=S.mode!=='st';$('scview').hidden=S.mode!=='sc';$('subjects').style.display=(S.mode==='st'||S.mode==='sc')?'none':'';
-  if(S.mode==='st')loadStudents();else if(S.mode==='sc')loadScores();else renderSets()}});
+S.view='exam';
+function showViews(){var ex=S.view==='exam';$('subjects').hidden=$('mode').hidden=!ex;$('qview').hidden=!ex||S.mode!=='q';$('sview').hidden=!ex||S.mode!=='s';$('stview').hidden=S.view!=='st';$('scview').hidden=S.view!=='sc'}
+[].forEach.call($('mode').children,function(b){b.onclick=function(){S.mode=b.dataset.m;[].forEach.call($('mode').children,function(x){x.classList.toggle('on',x===b)});showViews();renderSets()}});
+[].forEach.call($('mainnav').children,function(b){b.onclick=function(){S.view=b.dataset.v;[].forEach.call($('mainnav').children,function(x){x.classList.toggle('on',x===b)});showViews();window.scrollTo(0,0);
+  if(S.view==='st')loadStudents();else if(S.view==='sc')loadScores()}});
 function qById(id){return S.qs.find(function(x){return x.id===id})}
 function qLabel(q){if(!q)return '<b>(ไม่พบข้อนี้)</b>';var isNew=String(q.id).indexOf('new-')===0;
   return '<div class="meta">'+(isNew?'<span class="tag new">ครูเพิ่ม</span>':'<span class="tag y">O-NET '+esc(q.year)+' ข้อ '+esc(q.no)+'</span>')+'<span class="tag i">'+esc(q.indicator)+'</span><span class="tag">'+TYPE[q.type]+'</span></div><div>'+esc(strip(q.text)||'(ไม่มีโจทย์)')+'</div>'}
