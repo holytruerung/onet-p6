@@ -284,7 +284,7 @@
         const run = loadRun(subj, code);
         const done = run ? Object.values(run.answers).filter((a) => a.checked).length : 0;
         return h("button", { class: "ind-tile set-tile", style: `--c:${meta.color}`, onclick: () => go(`#/i/${subj}/${enc(code)}`), "aria-label": `${t.title} ${t.count} ข้อ` },
-          h("span", { class: "ind-top" }, h("span", { class: "icon big" }, "10"), done ? h("span", { class: "ind-done" }, `ทำแล้ว ${done}/${run.order.length}`) : null),
+          h("span", { class: "ind-top" }, h("span", { class: "icon big" }, t.count), done ? h("span", { class: "ind-done" }, `ทำแล้ว ${done}/${run.order.length}`) : null),
           h("span", { class: "ind-name" }, t.title),
           t.description ? h("span", { class: "ind-code" }, t.description) : null,
           h("span", { class: "ind-foot" }, h("span", { class: "ind-count" }, `${t.count} ข้อ`), h("span", { class: "ind-years" }, "ชุดฝึกจากครู")));
