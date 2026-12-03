@@ -327,13 +327,17 @@
         const card = el("div", "g-q");
         const text = (q.text || "").replace(/\[รูป\]/g, "");
         if (q.passage) card.append(el("div", "g-passage", q.passage.replace(/\[รูป\]/g, "")));
-        card.append(el("div", "g-qtext", text));
+        const qrow = el("div", "g-qrow");
+        qrow.append(el("div", "g-qtext", text));
+        const SP = window.OnetSpeak;
+        if (SP) { const sb = SP.button(q, "q", text); if (sb) qrow.append(sb); SP.stop(); SP.prefetch(q); }
+        card.append(qrow);
         (q.figures || []).forEach((src) => { const im = el("img", "g-fig"); im.src = src; im.alt = "รูปประกอบโจทย์"; card.append(im); });
         const area = el("div", "g-answers");
         const submit = (ok, btn) => {
           if (S.busy) return;
           S.busy = true;
-          area.querySelectorAll("button,input").forEach((b) => { b.disabled = true; });
+          area.querySelectorAll("button:not(.spk),input").forEach((b) => { b.disabled = true; });
           if (btn) btn.classList.add(ok ? "ok" : "no");
           if (!ok && q.type === "mc") { const c = Array.isArray(q.answer) ? q.answer : [q.answer]; area.querySelectorAll(".g-choice").forEach((b, k) => c.includes(k + 1) && b.classList.add("ok")); }
           resolve(q, ok, card);
@@ -343,7 +347,10 @@
           q.choices.forEach((c, k) => {
             const b = el("button", "g-choice", `<span class="n">${k + 1}</span><span>${c}</span>`);
             b.onclick = () => submit(correct.includes(k + 1), b);
-            area.append(b);
+            const row = el("div", "g-crow"); row.append(b);
+            const sb = window.OnetSpeak && OnetSpeak.button(q, "c" + (k + 1), c);
+            if (sb) row.append(sb);
+            area.append(row);
           });
         } else if (q.type === "numeric") {
           const row = el("div", "g-num");

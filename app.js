@@ -327,9 +327,9 @@
           let cls = "choice";
           if (st.checked) { if (correct.includes(no)) cls += " correct"; else if (st.value === no) cls += " wrong"; }
           else if (st.value === no) cls += " selected";
-          return h("button", { class: cls, role: "radio", "aria-checked": String(st.value === no), disabled: st.checked,
+          return h("div", { class: "choice-row" }, h("button", { class: cls, role: "radio", "aria-checked": String(st.value === no), disabled: st.checked,
             onclick: () => { st.value = no; saveRun(subj, code, run); renderAnswerArea(); updateButton(); } },
-          h("span", { class: "num" }, no), h("span", { html: c }));
+          h("span", { class: "num" }, no), h("span", { html: c })), spk(q, "c" + no, c));
         })));
       } else if (q.type === "numeric") {
         const input = h("input", { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "พิมพ์คำตอบ",
@@ -434,7 +434,7 @@
         h("span", { class: "tag type" }, TYPE_TH[q.type] || q.type)),
       h("div", { class: "q-num" }, `ข้อ ${i + 1} จาก ${n}`),
       q.passage ? h("div", { class: "explain", style: "margin:0 0 12px" }, h("h4", {}, "อ่านข้อความต่อไปนี้"), h("p", { html: q.passage.replace(/\[รูป\]/g, "") })) : null,
-      h("div", { class: "q-text", html: text }),
+      h("div", { class: "q-text-row" }, h("div", { class: "q-text", html: text }), spk(q, "q", text)),
       (q.figures || []).map((src) => h("img", { class: "q-fig", src, alt: "รูปประกอบโจทย์", loading: "lazy" })),
       answerArea,
       fbArea,
@@ -443,6 +443,7 @@
         nextBtn),
     ].flat().filter(Boolean));
     renderAnswerArea(); renderFeedback(); updateButton(); renderDots();
+    window.OnetSpeak && OnetSpeak.prefetch(q);
     render(
       h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": n, "aria-valuenow": i + 1 }, h("i", { style: `width:${((i + 1) / n) * 100}%` })),
       card, dots,
@@ -498,7 +499,11 @@
   }
 
   // ---------- router ----------
+  const spk = (q, key, text) => (window.OnetSpeak ? OnetSpeak.button(q, key, text) : null);
+  if (window.OnetSpeak) OnetSpeak.setApi(API_URL);
+
   async function route() {
+    if (window.OnetSpeak) OnetSpeak.stop();
     const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
     try {
       if (parts[0] === "s") await screenSubject(parts[1]);

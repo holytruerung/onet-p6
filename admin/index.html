@@ -384,10 +384,12 @@ $('save').onclick=function(){
   if(o.type==='numeric'&&isNaN(parseFloat(o.answer)))return toast('ใส่คำตอบเป็นตัวเลข',1);
   if(o.type==='tf_multi'&&!o.statements)return toast('ใส่ข้อย่อยอย่างน้อย 1 ข้อ',1);
   o.id=q.id;o.subject=q.subject;if(q.id)o._loaded_at=String(q.updated_at||'');
-  $('save').disabled=true;$('save').textContent='กำลังบันทึก…';
+  $('save').disabled=true;$('save').textContent='กำลังบันทึกและสร้างเสียงอ่าน…';
   run('saveQuestion',o).then(function(saved){
     var i=S.qs.findIndex(function(x){return x.id===saved.id});if(i>=0)S.qs[i]=saved;else S.qs.push(saved);
-    S.cur=null;$('ed').classList.remove('on');renderFilters();renderList();toast('บันทึกแล้ว ✓');
+    S.cur=null;$('ed').classList.remove('on');renderFilters();renderList();
+    var tt=saved._tts||{};delete saved._tts;
+    if(tt.error)toast('บันทึกแล้ว ✓ แต่สร้างเสียงอ่านไม่สำเร็จ: '+tt.error,1);else toast(tt.made?'บันทึกแล้ว ✓ สร้างเสียงอ่าน '+tt.made+' รายการ':'บันทึกแล้ว ✓');
     if(S.addingToSet){S.addingToSet=false;if(S.sd.ids.length<S.sd.size)S.sd.ids.push(saved.id);$('sed').classList.add('on');renderSetEditor()}
   }).catch(function(m){toast(m,1)}).then(function(){$('save').disabled=false;$('save').textContent='บันทึก'});
 };
