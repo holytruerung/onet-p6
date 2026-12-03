@@ -332,7 +332,7 @@ function filtered(){
 function strip(s){return String(s||'').replace(/<[^>]+>/g,' ').replace(/\[รูป\]/g,'(รูป)')}
 function setsOf(id){return (S.sets||[]).filter(function(x){return x.question_ids.indexOf(id)>=0})}
 function recomputeOpen(){var on={};(S.sets||[]).forEach(function(x){if(x.open)x.question_ids.forEach(function(id){on[id]=1})});S.qs.forEach(function(q){q.open=!!on[q.id]})}
-function srcTag(q){return String(q.id).indexOf('new-')===0?(q.year?'<span class="tag y">ปี '+esc(q.year)+'</span>':''):'<span class="tag y">O-NET '+esc(q.year)+' ข้อ '+esc(q.no)+'</span>'}
+function srcTag(q){return q.year?'<span class="tag y">O-NET '+esc(q.year)+'</span>':''}
 function setTags(q){return setsOf(q.id).map(function(x){return '<span class="tag set'+(x.open?'':' off')+'" title="'+(x.open?'ชุดเปิดอยู่':'ชุดปิดอยู่')+'">📦 '+esc(x.title)+'</span>'}).join('')}
 function renderList(){
   var list=filtered(),used=list.filter(function(q){return setsOf(q.id).length}).length;
