@@ -247,16 +247,16 @@
       h("div", { class: "section-header" }, "เลือกวิชา"),
       h("div", { class: "subject-grid" }, SUBJECTS.map((s) => {
         const on = enabled[s.id];
-        const n = on ? on.indicators.reduce((a, i) => a + i.count, 0) : 0;
+        const n = on && on.sets ? on.sets.reduce((a, t) => a + t.count, 0) : 0;
         const ns = on && on.sets ? on.sets.length : 0;
-        return h("button", { class: `subject-tile${on ? "" : " off"}`, disabled: !on, style: `--c:${s.color}`, onclick: () => go(`#/s/${s.id}`) },
+        return h("button", { class: `subject-tile${on && ns ? "" : " off"}`, disabled: !(on && ns), style: `--c:${s.color}`, onclick: () => go(`#/s/${s.id}`) },
           h("span", { class: "icon big" }, s.glyph),
           h("span", { class: "st-name" }, s.name),
-          h("span", { class: "st-sub" }, on ? [ns ? `${ns} ชุด` : "", on.indicators.length ? `${on.indicators.length} ตัวชี้วัด` : "", n ? `${n} ข้อ` : ""].filter(String).join(" · ") : "เร็ว ๆ นี้"));
+          h("span", { class: "st-sub" }, on && ns ? `${ns} ชุด · ${n} ข้อ` : "เร็ว ๆ นี้"));
       })),
       h("div", { class: "section-header" }, "วิธีใช้"),
       h("div", { class: "steps" },
-        [["1", "เลือกวิชาและตัวชี้วัด"], ["2", "เลือกชั้นและชื่อ แล้วทำข้อสอบ"], ["3", "อ่านคำอธิบาย แล้วฝึกข้อที่ผิดซ้ำ"]]
+        [["1", "เลือกวิชาและชุดข้อสอบ"], ["2", "เลือกชั้นและชื่อ แล้วทำข้อสอบ"], ["3", "อ่านคำอธิบาย แล้วฝึกข้อที่ผิดซ้ำ"]]
           .map(([n, t]) => h("div", { class: "step" }, h("span", { class: "step-n" }, n), h("span", {}, t)))),
       h("p", { class: "section-footer" }, "ก่อนเริ่มสอบ เลือกชั้นและชื่อของตัวเอง ระบบจะบันทึกคะแนนให้ครูดู"),
       h("div", { class: "section-header" }, "ข้อมูลโรงเรียน"),
@@ -277,7 +277,7 @@
     setNav({ title: meta.name, back: "#/", backLabel: "วิชา" });
     render(
       h("h1", { class: "large-title" }, meta.name),
-      h("p", { class: "subtitle" }, [(s.sets || []).length ? `${s.sets.length} ชุดข้อสอบ` : "", s.indicators.length ? `${s.indicators.length} ตัวชี้วัด` : ""].filter(String).join(" · ") + " ที่เปิดให้ฝึก"),
+      h("p", { class: "subtitle" }, (s.sets || []).length ? `${s.sets.length} ชุดข้อสอบที่เปิดให้ฝึก` : "ยังไม่มีชุดข้อสอบที่เปิดให้ฝึก"),
       (s.sets || []).length ? h("div", { class: "section-header" }, "ชุดข้อสอบที่ครูจัด") : null,
       (s.sets || []).length ? h("div", { class: "ind-grid" }, s.sets.map((t) => {
         const code = "set:" + t.id;
@@ -289,22 +289,6 @@
           t.description ? h("span", { class: "ind-code" }, t.description) : null,
           h("span", { class: "ind-foot" }, h("span", { class: "ind-count" }, `${t.count} ข้อ`), h("span", { class: "ind-years" }, "ชุดฝึกจากครู")));
       })) : null,
-      s.indicators.length ? h("div", { class: "section-header" }, "เลือกตัวชี้วัด") : null,
-      h("div", { class: "ind-grid" }, s.indicators.map((i) => {
-        const run = loadRun(subj, i.code);
-        const done = run ? Object.values(run.answers).filter((a) => a.checked).length : 0;
-        const total = run ? run.order.length : i.count;
-        return h("button", { class: "ind-tile", style: `--c:${meta.color}`, onclick: () => go(`#/i/${subj}/${enc(i.code)}`),
-            "aria-label": `${i.text} (${i.code}) ${i.count} ข้อ` },
-          h("span", { class: "ind-top" },
-            h("span", { class: "icon big" }, meta.glyph),
-            done ? h("span", { class: "ind-done" }, `ทำแล้ว ${done}/${total}`) : null),
-          h("span", { class: "ind-name" }, i.text || i.code),
-          h("span", { class: "ind-code" }, i.code),
-          h("span", { class: "ind-foot" },
-            h("span", { class: "ind-count" }, `${i.count} ข้อ`),
-            h("span", { class: "ind-years" }, ((ys) => !ys.length ? "ข้อฝึกจากครู" : ys.length === 1 ? `ปี ${ys[0]}` : `${ys.length} ปี (${ys[0]}–${ys[ys.length - 1]})`)(i.years.filter((y) => y && y !== "undefined").sort()))));
-      })),
       footer(),
     );
   }
